@@ -532,7 +532,14 @@ a {
 }
 
 .status-box p {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
+}
+
+.status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 
 /* Detail Dialog */

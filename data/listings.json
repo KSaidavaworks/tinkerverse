@@ -66,12 +66,25 @@
           },
           "classes": [
             {
-              "title": "Music Coaching",
+              "title": "Instrumental Music Coaching",
               "category": "music",
-              "subcategories": ["Keyboard", "Piano", "Guitar", "Vocals"],
-              "summary": "Instrumental coaching (keyboard, guitar, piano) and western/contemporary vocals.",
+              "subcategories": ["Keyboard", "Piano", "Guitar"],
+              "summary": "Western instrumental music coaching (keyboard, guitar, piano).",
               "ageGroups": [],
               "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
+              "scheduleNote": null
+            },
+            {
+              "title": "Vocal Music Coaching",
+              "category": "music",
+              "subcategories": ["Vocals"],
+              "summary": "Western and contemporary vocal coaching.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
               "scheduleNote": null
             }
           ],
@@ -116,12 +129,25 @@
           },
           "classes": [
             {
-              "title": "Music Coaching",
+              "title": "Instrumental Music Coaching",
               "category": "music",
-              "subcategories": ["Keyboard", "Piano", "Guitar", "Vocals"],
-              "summary": "Instrumental coaching (keyboard, guitar, piano) and western/contemporary vocals.",
+              "subcategories": ["Keyboard", "Piano", "Guitar"],
+              "summary": "Western instrumental music coaching (keyboard, guitar, piano).",
               "ageGroups": [],
               "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
+              "scheduleNote": null
+            },
+            {
+              "title": "Vocal Music Coaching",
+              "category": "music",
+              "subcategories": ["Vocals"],
+              "summary": "Western and contemporary vocal coaching.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
               "scheduleNote": null
             }
           ],
@@ -166,12 +192,25 @@
           },
           "classes": [
             {
-              "title": "Music Coaching",
+              "title": "Instrumental Music Coaching",
               "category": "music",
-              "subcategories": ["Keyboard", "Piano", "Guitar", "Vocals"],
-              "summary": "Instrumental coaching (keyboard, guitar, piano) and western/contemporary vocals.",
+              "subcategories": ["Keyboard", "Piano", "Guitar"],
+              "summary": "Western instrumental music coaching (keyboard, guitar, piano).",
               "ageGroups": [],
               "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
+              "scheduleNote": null
+            },
+            {
+              "title": "Vocal Music Coaching",
+              "category": "music",
+              "subcategories": ["Vocals"],
+              "summary": "Western and contemporary vocal coaching.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
               "scheduleNote": null
             }
           ],
@@ -216,12 +255,25 @@
           },
           "classes": [
             {
-              "title": "Music Coaching",
+              "title": "Instrumental Music Coaching",
               "category": "music",
-              "subcategories": ["Keyboard", "Piano", "Guitar", "Vocals"],
-              "summary": "Instrumental coaching (keyboard, guitar, piano) and western/contemporary vocals.",
+              "subcategories": ["Keyboard", "Piano", "Guitar"],
+              "summary": "Western instrumental music coaching (keyboard, guitar, piano).",
               "ageGroups": [],
               "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
+              "scheduleNote": null
+            },
+            {
+              "title": "Vocal Music Coaching",
+              "category": "music",
+              "subcategories": ["Vocals"],
+              "summary": "Western and contemporary vocal coaching.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
               "scheduleNote": null
             }
           ],
@@ -346,12 +398,36 @@
           },
           "classes": [
             {
-              "title": "Kids Dance Program & Studio Styles",
+              "title": "Kids Dance Program",
               "category": "dance",
-              "subcategories": ["Kids Movement Foundation", "Bollywood", "Latin & Ballroom"],
-              "summary": "Structured kids movement foundation program focusing on musicality, coordination, and rhythm.",
+              "subcategories": ["Kids Movement Foundation"],
+              "summary": "Structured kids movement foundation focusing on body awareness, musicality, coordination, and rhythm.",
               "ageGroups": ["3-5", "6-9", "10-13", "14+"],
-              "ageLabel": "Ages 3–14 (Kids Dance Program)",
+              "ageLabel": "Ages 3–14",
+              "ageVerified": true,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "Bollywood Dance",
+              "category": "dance",
+              "subcategories": ["Bollywood"],
+              "summary": "Expressive Bollywood choreography for all ages and skill levels.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
+              "scheduleNote": null
+            },
+            {
+              "title": "Latin & Ballroom",
+              "category": "dance",
+              "subcategories": ["Latin & Ballroom"],
+              "summary": "Partner dancing and performance styles including Salsa, Bachata, Waltz, and Cha Cha Cha.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
               "scheduleNote": null
             }
           ],
@@ -529,12 +605,91 @@
           },
           "classes": [
             {
-              "title": "Kids Fitness & Multi-Sport Coaching",
+              "title": "Kids Fitness",
               "category": "sports",
-              "subcategories": ["Cricket", "Football", "Skating", "Basketball", "Badminton", "Table Tennis", "Gymnastics", "Kids Fitness"],
-              "summary": "Multi-sport academy and toddlers/kids fitness coaching at Shanti Asiatic School campus.",
+              "subcategories": ["Kids Fitness"],
+              "summary": "Toddlers and young children's foundational sports and motor-skills fitness program.",
               "ageGroups": ["3-5"],
-              "ageLabel": "Ages 2.5–6 (Kids Fitness); other sports confirm directly",
+              "ageLabel": "Ages 2.5–6",
+              "ageVerified": true,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "Cricket Coaching",
+              "category": "sports",
+              "subcategories": ["Cricket"],
+              "summary": "Cricket coaching at Shanti Asiatic School campus.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
+              "scheduleNote": null
+            },
+            {
+              "title": "Badminton Coaching",
+              "category": "sports",
+              "subcategories": ["Badminton"],
+              "summary": "Badminton coaching at Shanti Asiatic School campus.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
+              "scheduleNote": null
+            },
+            {
+              "title": "Football Coaching",
+              "category": "sports",
+              "subcategories": ["Football"],
+              "summary": "Football coaching at Shanti Asiatic School campus.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
+              "scheduleNote": null
+            },
+            {
+              "title": "Skating Coaching",
+              "category": "sports",
+              "subcategories": ["Skating"],
+              "summary": "Skating coaching at Shanti Asiatic School campus.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
+              "scheduleNote": null
+            },
+            {
+              "title": "Basketball Coaching",
+              "category": "sports",
+              "subcategories": ["Basketball"],
+              "summary": "Basketball coaching at Shanti Asiatic School campus.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
+              "scheduleNote": null
+            },
+            {
+              "title": "Table Tennis Coaching",
+              "category": "sports",
+              "subcategories": ["Table Tennis"],
+              "summary": "Table tennis coaching at Shanti Asiatic School campus.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
+              "scheduleNote": null
+            },
+            {
+              "title": "Gymnastics Coaching",
+              "category": "sports",
+              "subcategories": ["Gymnastics"],
+              "summary": "Gymnastics coaching at Shanti Asiatic School campus.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
               "scheduleNote": null
             }
           ],
@@ -691,12 +846,47 @@
           },
           "classes": [
             {
-              "title": "Tennis, Cricket, Football & Badminton",
+              "title": "Tennis Coaching",
               "category": "sports",
-              "subcategories": ["Tennis", "Cricket", "Football", "Badminton"],
-              "summary": "Beginner to advanced sports coaching programs across court and field sports.",
+              "subcategories": ["Tennis"],
+              "summary": "Beginner to advanced tennis coaching programs.",
               "ageGroups": [],
               "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
+              "scheduleNote": "Mon–Sat · 6:00 am – 10:00 pm"
+            },
+            {
+              "title": "Cricket Coaching",
+              "category": "sports",
+              "subcategories": ["Cricket"],
+              "summary": "Cricket coaching for beginner to advanced players.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
+              "scheduleNote": "Mon–Sat · 6:00 am – 10:00 pm"
+            },
+            {
+              "title": "Football Coaching",
+              "category": "sports",
+              "subcategories": ["Football"],
+              "summary": "Football coaching focusing on fundamentals and teamwork.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
+              "scheduleNote": "Mon–Sat · 6:00 am – 10:00 pm"
+            },
+            {
+              "title": "Badminton Coaching",
+              "category": "sports",
+              "subcategories": ["Badminton"],
+              "summary": "Badminton coaching for footwork and technique.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": false,
               "scheduleNote": "Mon–Sat · 6:00 am – 10:00 pm"
             }
           ],
@@ -1202,12 +1392,47 @@
           },
           "classes": [
             {
-              "title": "Abacus, Mental Arithmetic & English Smart",
+              "title": "Abacus & Mental Arithmetic",
               "category": "skills-learning",
-              "subcategories": ["Abacus", "Mental Arithmetic", "Vedic Math", "English Smart", "Handwriting"],
-              "summary": "Abacus mental arithmetic, spoken English, and handwriting skill programs.",
+              "subcategories": ["Abacus", "Mental Arithmetic"],
+              "summary": "Abacus-based mental arithmetic training (Tiny Tots and Senior levels).",
               "ageGroups": ["3-5", "6-9", "10-13", "14+"],
-              "ageLabel": "Ages 4–14 (Mental Arithmetic); 6–14 (English Smart)",
+              "ageLabel": "Ages 4–14",
+              "ageVerified": true,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "English Smart",
+              "category": "skills-learning",
+              "subcategories": ["English Smart"],
+              "summary": "Spoken and written English communication program for school children.",
+              "ageGroups": ["6-9", "10-13", "14+"],
+              "ageLabel": "Ages 6–14",
+              "ageVerified": true,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "Write Smart (Handwriting)",
+              "category": "skills-learning",
+              "subcategories": ["Handwriting"],
+              "summary": "Handwriting improvement classes (listed for Std 2–9; confirm age directly).",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "Speed Maths (Vedic Math)",
+              "category": "skills-learning",
+              "subcategories": ["Vedic Math"],
+              "summary": "Speed calculation classes based on Vedic mathematics.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": true,
               "scheduleNote": null
             }
           ],
@@ -1255,12 +1480,47 @@
           },
           "classes": [
             {
-              "title": "Abacus, Mental Arithmetic & English Smart",
+              "title": "Abacus & Mental Arithmetic",
               "category": "skills-learning",
-              "subcategories": ["Abacus", "Mental Arithmetic", "Vedic Math", "English Smart", "Handwriting"],
-              "summary": "Abacus mental arithmetic, spoken English, and handwriting skill programs.",
+              "subcategories": ["Abacus", "Mental Arithmetic"],
+              "summary": "Abacus-based mental arithmetic training (Tiny Tots and Senior levels).",
               "ageGroups": ["3-5", "6-9", "10-13", "14+"],
-              "ageLabel": "Ages 4–14 (Mental Arithmetic); 6–14 (English Smart)",
+              "ageLabel": "Ages 4–14",
+              "ageVerified": true,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "English Smart",
+              "category": "skills-learning",
+              "subcategories": ["English Smart"],
+              "summary": "Spoken and written English communication program for school children.",
+              "ageGroups": ["6-9", "10-13", "14+"],
+              "ageLabel": "Ages 6–14",
+              "ageVerified": true,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "Write Smart (Handwriting)",
+              "category": "skills-learning",
+              "subcategories": ["Handwriting"],
+              "summary": "Handwriting improvement classes (listed for Std 2–9; confirm age directly).",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "Speed Maths (Vedic Math)",
+              "category": "skills-learning",
+              "subcategories": ["Vedic Math"],
+              "summary": "Speed calculation classes based on Vedic mathematics.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": true,
               "scheduleNote": null
             }
           ],
@@ -1308,12 +1568,47 @@
           },
           "classes": [
             {
-              "title": "Abacus, Mental Arithmetic & English Smart",
+              "title": "Abacus & Mental Arithmetic",
               "category": "skills-learning",
-              "subcategories": ["Abacus", "Mental Arithmetic", "Vedic Math", "English Smart", "Handwriting"],
-              "summary": "Abacus mental arithmetic, spoken English, and handwriting skill programs.",
+              "subcategories": ["Abacus", "Mental Arithmetic"],
+              "summary": "Abacus-based mental arithmetic training (Tiny Tots and Senior levels).",
               "ageGroups": ["3-5", "6-9", "10-13", "14+"],
-              "ageLabel": "Ages 4–14 (Mental Arithmetic); 6–14 (English Smart)",
+              "ageLabel": "Ages 4–14",
+              "ageVerified": true,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "English Smart",
+              "category": "skills-learning",
+              "subcategories": ["English Smart"],
+              "summary": "Spoken and written English communication program for school children.",
+              "ageGroups": ["6-9", "10-13", "14+"],
+              "ageLabel": "Ages 6–14",
+              "ageVerified": true,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "Write Smart (Handwriting)",
+              "category": "skills-learning",
+              "subcategories": ["Handwriting"],
+              "summary": "Handwriting improvement classes (listed for Std 2–9; confirm age directly).",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "Speed Maths (Vedic Math)",
+              "category": "skills-learning",
+              "subcategories": ["Vedic Math"],
+              "summary": "Speed calculation classes based on Vedic mathematics.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": true,
               "scheduleNote": null
             }
           ],
@@ -1361,12 +1656,47 @@
           },
           "classes": [
             {
-              "title": "Abacus, Mental Arithmetic & English Smart",
+              "title": "Abacus & Mental Arithmetic",
               "category": "skills-learning",
-              "subcategories": ["Abacus", "Mental Arithmetic", "Vedic Math", "English Smart", "Handwriting"],
-              "summary": "Abacus mental arithmetic, spoken English, and handwriting skill programs.",
+              "subcategories": ["Abacus", "Mental Arithmetic"],
+              "summary": "Abacus-based mental arithmetic training (Tiny Tots and Senior levels).",
               "ageGroups": ["3-5", "6-9", "10-13", "14+"],
-              "ageLabel": "Ages 4–14 (Mental Arithmetic); 6–14 (English Smart)",
+              "ageLabel": "Ages 4–14",
+              "ageVerified": true,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "English Smart",
+              "category": "skills-learning",
+              "subcategories": ["English Smart"],
+              "summary": "Spoken and written English communication program for school children.",
+              "ageGroups": ["6-9", "10-13", "14+"],
+              "ageLabel": "Ages 6–14",
+              "ageVerified": true,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "Write Smart (Handwriting)",
+              "category": "skills-learning",
+              "subcategories": ["Handwriting"],
+              "summary": "Handwriting improvement classes (listed for Std 2–9; confirm age directly).",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "Speed Maths (Vedic Math)",
+              "category": "skills-learning",
+              "subcategories": ["Vedic Math"],
+              "summary": "Speed calculation classes based on Vedic mathematics.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": true,
               "scheduleNote": null
             }
           ],
@@ -1414,12 +1744,47 @@
           },
           "classes": [
             {
-              "title": "Abacus, Mental Arithmetic & English Smart",
+              "title": "Abacus & Mental Arithmetic",
               "category": "skills-learning",
-              "subcategories": ["Abacus", "Mental Arithmetic", "Vedic Math", "English Smart", "Handwriting"],
-              "summary": "Abacus mental arithmetic, spoken English, and handwriting skill programs.",
+              "subcategories": ["Abacus", "Mental Arithmetic"],
+              "summary": "Abacus-based mental arithmetic training (Tiny Tots and Senior levels).",
               "ageGroups": ["3-5", "6-9", "10-13", "14+"],
-              "ageLabel": "Ages 4–14 (Mental Arithmetic); 6–14 (English Smart)",
+              "ageLabel": "Ages 4–14",
+              "ageVerified": true,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "English Smart",
+              "category": "skills-learning",
+              "subcategories": ["English Smart"],
+              "summary": "Spoken and written English communication program for school children.",
+              "ageGroups": ["6-9", "10-13", "14+"],
+              "ageLabel": "Ages 6–14",
+              "ageVerified": true,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "Write Smart (Handwriting)",
+              "category": "skills-learning",
+              "subcategories": ["Handwriting"],
+              "summary": "Handwriting improvement classes (listed for Std 2–9; confirm age directly).",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": true,
+              "scheduleNote": null
+            },
+            {
+              "title": "Speed Maths (Vedic Math)",
+              "category": "skills-learning",
+              "subcategories": ["Vedic Math"],
+              "summary": "Speed calculation classes based on Vedic mathematics.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "ageVerified": false,
+              "childrenVerified": true,
               "scheduleNote": null
             }
           ],

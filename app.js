@@ -10,6 +10,65 @@
     "skills-learning": "assets/placeholders/skills-learning.svg"
   };
 
+  const STOP_WORDS = new Set([
+    "in",
+    "near",
+    "at",
+    "for",
+    "of",
+    "the",
+    "and",
+    "with",
+    "to",
+    "on",
+    "by",
+    "class",
+    "classes",
+    "coaching"
+  ]);
+
+  const SYNONYMS = {
+    piano: ["piano", "keyboard"],
+    keyboard: ["keyboard", "piano"],
+    karate: ["karate", "martial arts", "goju ryu"],
+    martial: ["martial", "karate", "goju ryu"],
+    abacus: ["abacus", "mental arithmetic"],
+    vedic: ["vedic", "speed maths"]
+  };
+
+  const EMPTY_CATEGORY_HINTS = {
+    ballet: "dance",
+    kathak: "dance",
+    hiphop: "dance",
+    hip: "dance",
+    zumba: "dance",
+    swimming: "sports",
+    swim: "sports",
+    tennis: "sports",
+    badminton: "sports",
+    cricket: "sports",
+    football: "sports",
+    skating: "sports",
+    chess: "sports",
+    piano: "music",
+    keyboard: "music",
+    guitar: "music",
+    violin: "music",
+    tabla: "music",
+    singing: "music",
+    vocal: "music",
+    painting: "art-craft",
+    drawing: "art-craft",
+    pottery: "art-craft",
+    sketching: "art-craft",
+    karate: "martial-arts",
+    taekwondo: "martial-arts",
+    judo: "martial-arts",
+    coding: "skills-learning",
+    robotics: "skills-learning",
+    abacus: "skills-learning"
+  };
+
   const state = {
     meta: null,
     categoryLabelById: {},
@@ -46,6 +105,38 @@
 
   let activeOrgId = null;
   let activeAcademyEntries = [];
+  let dialogPushedHistory = false;
+  let suppressCloseHistory = false;
+  let dialogClosingViaBack = false;
+
+  function normalizeText(value) {
+    return String(value || "")
+      .toLowerCase()
+      .replace(/[/,&.-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function escapeRegex(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function tokenizeQuery(rawQuery) {
+    const normalized = normalizeText(rawQuery);
+    if (!normalized) return [];
+    const tokens = normalized.split(" ").filter((t) => t && !STOP_WORDS.has(t));
+    return Array.from(new Set(tokens));
+  }
+
+  function tokenMatches(normalizedText, token) {
+    if (!normalizedText) return false;
+    const variants = SYNONYMS[token] || [token];
+    return variants.some((v) => {
+      const vNorm = normalizeText(v);
+      if (!vNorm) return false;
+      return new RegExp(`(?:^| )${escapeRegex(vNorm)}`).test(normalizedText);
+    });
+  }
 
   function normalizeOrganizations(data) {
     state.categoryLabelById = Object.fromEntries(
@@ -92,16 +183,26 @@
       .filter((org) => org.branches.length > 0);
   }
 
+  function isClassAgeVerified(cls, branch) {
+    if (typeof cls.ageVerified === "boolean") return cls.ageVerified;
+    return branch.claims?.ageRange?.status === "verified";
+  }
+
+  function isClassChildrenVerified(cls, branch) {
+    if (typeof cls.childrenVerified === "boolean") return cls.childrenVerified;
+    return branch.claims?.childrenClasses?.status === "verified";
+  }
+
   function getClassAgeRank(cls, branch, targetAge) {
     if (targetAge === "all") return 0;
-    const isAgeVerified = branch.claims?.ageRange?.status === "verified";
+    const ageVerified = isClassAgeVerified(cls, branch);
     const groups = cls.ageGroups || [];
-    if (isAgeVerified && groups.includes(targetAge)) return 0;
-    if (!isAgeVerified || groups.length === 0) return 1;
+    if (ageVerified && groups.includes(targetAge)) return 0;
+    if (!ageVerified || groups.length === 0) return 1;
     return -1;
   }
 
-  function evaluateBranchForFilters(org, branch) {
+  function evaluateBranchForFilters(org, branch, tokens) {
     let classes = branch.classes.slice();
 
     if (state.category !== "all") {
@@ -116,36 +217,45 @@
 
     if (classes.length === 0) return null;
 
-    const q = state.query.trim().toLowerCase();
-    if (q) {
-      const branchMetaText = [
-        org.name,
-        branch.branchName,
-        branch.locality,
-        branch.address
-      ]
-        .join(" ")
-        .toLowerCase();
+    if (tokens.length > 0) {
+      const orgText = normalizeText(org.name);
+      const branchLocText = normalizeText(
+        [branch.branchName, branch.locality, branch.address].join(" ")
+      );
+      const orgAndBranchText = `${orgText} ${branchLocText}`.trim();
 
-      const branchMetaMatch = branchMetaText.includes(q);
-      const matchingClasses = classes.filter((cls) => {
-        const clsText = [
-          cls.title,
-          cls.categoryLabel,
-          ...(cls.subcategories || []),
-          cls.summary || ""
-        ]
-          .join(" ")
-          .toLowerCase();
-        return clsText.includes(q);
-      });
+      const classTexts = classes.map((cls) =>
+        normalizeText(
+          [
+            cls.title,
+            cls.categoryLabel,
+            ...(cls.subcategories || []),
+            cls.summary || ""
+          ].join(" ")
+        )
+      );
 
-      if (!branchMetaMatch && matchingClasses.length === 0) {
+      const allTokensRepresented = tokens.every(
+        (t) =>
+          tokenMatches(orgAndBranchText, t) ||
+          classTexts.some((ct) => tokenMatches(ct, t))
+      );
+
+      if (!allTokensRepresented) {
         return null;
       }
 
-      if (!branchMetaMatch && matchingClasses.length > 0) {
-        classes = matchingClasses;
+      const activityTokens = tokens.filter((t) => {
+        const inBranchLoc = tokenMatches(branchLocText, t);
+        const inAnyClass = classTexts.some((ct) => tokenMatches(ct, t));
+        return !inBranchLoc && inAnyClass;
+      });
+
+      if (activityTokens.length > 0) {
+        classes = classes.filter((cls, idx) =>
+          activityTokens.every((t) => tokenMatches(classTexts[idx], t))
+        );
+        if (classes.length === 0) return null;
       }
     }
 
@@ -161,14 +271,72 @@
     };
   }
 
-  function summarizeAcademyEntry(org, primaryBranches, extraNearbyBranches, otherBranches, localityMode) {
-    const subcategories = Array.from(
+  function sortSubcategoriesForQuery(subcategories, tokens) {
+    if (tokens.length === 0) return subcategories;
+    const matched = [];
+    const rest = [];
+    subcategories.forEach((sub) => {
+      const subNorm = normalizeText(sub);
+      if (tokens.some((t) => tokenMatches(subNorm, t))) {
+        matched.push(sub);
+      } else {
+        rest.push(sub);
+      }
+    });
+    return [...matched, ...rest];
+  }
+
+  function formatKidsSummary(kidsConfirmedLocs, totalLocs) {
+    if (kidsConfirmedLocs === 0) {
+      return "Children's class availability unconfirmed";
+    }
+    if (kidsConfirmedLocs === totalLocs) {
+      return totalLocs === 1
+        ? "Kids classes confirmed"
+        : `Kids classes confirmed at all ${totalLocs} locations`;
+    }
+    return `Kids classes confirmed at ${kidsConfirmedLocs} of ${totalLocs} locations`;
+  }
+
+  function formatAgeSummary(branches) {
+    const verifiedLabels = [];
+    let hasUnverified = false;
+
+    branches.forEach((branch) => {
+      (branch.filteredClasses || branch.classes).forEach((cls) => {
+        if (isClassAgeVerified(cls, branch) && cls.ageLabel) {
+          if (!verifiedLabels.includes(cls.ageLabel)) {
+            verifiedLabels.push(cls.ageLabel);
+          }
+        } else {
+          hasUnverified = true;
+        }
+      });
+    });
+
+    if (verifiedLabels.length === 0) {
+      return "Age range: confirm directly";
+    }
+    const labelText = verifiedLabels.join(" / ");
+    return hasUnverified ? `${labelText}; others confirm directly` : labelText;
+  }
+
+  function summarizeAcademyEntry(
+    org,
+    primaryBranches,
+    extraNearbyBranches,
+    otherBranches,
+    localityMode,
+    tokens
+  ) {
+    const rawSubcategories = Array.from(
       new Set(
         primaryBranches.flatMap((b) =>
           b.filteredClasses.flatMap((c) => c.subcategories || [])
         )
       )
     );
+    const subcategories = sortSubcategoriesForQuery(rawSubcategories, tokens);
 
     const categoryIds = Array.from(
       new Set(primaryBranches.flatMap((b) => b.filteredClasses.map((c) => c.category)))
@@ -185,19 +353,12 @@
         : categoryIds[0] || org.primaryCategory;
 
     const localities = Array.from(new Set(primaryBranches.map((b) => b.locality)));
-    const kidsConfirmed = primaryBranches.some(
-      (b) => b.claims?.childrenClasses?.status === "verified"
-    );
-    const ageConfirmed = primaryBranches.some(
-      (b) => b.claims?.ageRange?.status === "verified"
-    );
-    const ageLabels = Array.from(
-      new Set(
-        primaryBranches.flatMap((b) =>
-          b.filteredClasses.map((c) => c.ageLabel).filter(Boolean)
-        )
+    const kidsConfirmedLocs = primaryBranches.filter((b) =>
+      (b.filteredClasses || b.classes).some((cls) =>
+        isClassChildrenVerified(cls, b)
       )
-    );
+    ).length;
+
     const ageRank =
       state.age === "all"
         ? 0
@@ -213,16 +374,17 @@
       primaryCategoryId,
       subcategories,
       localities,
-      kidsConfirmed,
-      ageConfirmed,
-      ageLabel: ageLabels[0] || null,
+      kidsConfirmedLocs,
+      kidsSummary: formatKidsSummary(kidsConfirmedLocs, primaryBranches.length),
+      ageSummary: formatAgeSummary(primaryBranches),
       ageRank
     };
   }
 
-  function buildAcademyGroups() {
+  function buildAcademyGroups(overrideLocality = state.locality) {
+    const tokens = tokenizeQuery(state.query);
     const nearbyLocalities =
-      state.locality !== "all" ? state.meta.nearbyMap[state.locality] || [] : [];
+      overrideLocality !== "all" ? state.meta.nearbyMap[overrideLocality] || [] : [];
 
     const exactEntries = [];
     const nearbyEntries = [];
@@ -230,7 +392,7 @@
 
     state.organizations.forEach((org) => {
       const matchedBranches = org.branches
-        .map((branch) => evaluateBranchForFilters(org, branch))
+        .map((branch) => evaluateBranchForFilters(org, branch, tokens))
         .filter(Boolean);
 
       if (matchedBranches.length === 0) return;
@@ -238,16 +400,18 @@
       const matchedIds = new Set(matchedBranches.map((b) => b.id));
       const unmatchedBranches = org.branches.filter((b) => !matchedIds.has(b.id));
 
-      if (state.locality !== "all") {
+      if (overrideLocality !== "all") {
         const exactBranches = matchedBranches.filter(
-          (b) => b.locality === state.locality
+          (b) => b.locality === overrideLocality
         );
         const nearbyBranches = matchedBranches.filter((b) =>
           nearbyLocalities.includes(b.locality)
         );
         const outsideBranches = [
           ...matchedBranches.filter(
-            (b) => b.locality !== state.locality && !nearbyLocalities.includes(b.locality)
+            (b) =>
+              b.locality !== overrideLocality &&
+              !nearbyLocalities.includes(b.locality)
           ),
           ...unmatchedBranches
         ];
@@ -259,7 +423,8 @@
               exactBranches,
               nearbyBranches,
               [...nearbyBranches, ...outsideBranches],
-              "exact"
+              "exact",
+              tokens
             )
           );
         } else if (nearbyBranches.length > 0) {
@@ -269,7 +434,8 @@
               nearbyBranches,
               [],
               outsideBranches,
-              "nearby"
+              "nearby",
+              tokens
             )
           );
         }
@@ -277,14 +443,23 @@
       }
 
       allEntries.push(
-        summarizeAcademyEntry(org, matchedBranches, [], unmatchedBranches, "all")
+        summarizeAcademyEntry(
+          org,
+          matchedBranches,
+          [],
+          unmatchedBranches,
+          "all",
+          tokens
+        )
       );
     });
 
     const sortEntries = (entries) =>
       entries.sort((a, b) => {
         if (a.ageRank !== b.ageRank) return a.ageRank - b.ageRank;
-        if (a.kidsConfirmed !== b.kidsConfirmed) return a.kidsConfirmed ? -1 : 1;
+        const aKids = a.kidsConfirmedLocs > 0 ? 0 : 1;
+        const bKids = b.kidsConfirmedLocs > 0 ? 0 : 1;
+        if (aKids !== bKids) return aKids - bKids;
         return a.org.name.localeCompare(b.org.name);
       });
 
@@ -292,7 +467,8 @@
       exactEntries: sortEntries(exactEntries),
       nearbyEntries: sortEntries(nearbyEntries),
       allEntries: sortEntries(allEntries),
-      nearbyLocalities
+      nearbyLocalities,
+      tokens
     };
   }
 
@@ -312,8 +488,7 @@
         ? imgMeta.imageAlt || `${org.name} learning space`
         : `${state.categoryLabelById[categoryId] || org.primaryCategoryLabel} category illustration`,
       isPlaceholder: !hasAuthenticUrl,
-      rightsStatus: imgMeta.imageRightsStatus || "unavailable",
-      source: imgMeta.imageSource || org.website || null
+      rightsStatus: imgMeta.imageRightsStatus || "unavailable"
     };
   }
 
@@ -431,14 +606,7 @@
 
     const trustLine = document.createElement("p");
     trustLine.className = "card-trust-line";
-    const kidsText = entry.kidsConfirmed
-      ? "Kids classes confirmed"
-      : "Public info · confirm kids batches";
-    const ageText =
-      entry.ageConfirmed && entry.ageLabel
-        ? entry.ageLabel
-        : "Age: confirm directly";
-    trustLine.textContent = `${kidsText} · ${ageText}`;
+    trustLine.textContent = `${entry.kidsSummary} · ${entry.ageSummary}`;
 
     const footer = document.createElement("div");
     footer.className = "card-footer";
@@ -513,9 +681,16 @@
 
       const meta = document.createElement("div");
       meta.className = "branch-class-meta";
+      const ageOk = isClassAgeVerified(cls, branch);
+      const kidsOk = isClassChildrenVerified(cls, branch);
       const parts = [cls.summary];
-      if (branch.claims?.ageRange?.status === "verified" && cls.ageLabel) {
-        parts.push(`Ages: ${cls.ageLabel}`);
+      parts.push(
+        ageOk && cls.ageLabel
+          ? `Ages: ${cls.ageLabel} (confirmed)`
+          : "Age range unlisted — confirm directly"
+      );
+      if (!kidsOk) {
+        parts.push("Kids batch unconfirmed");
       }
       if (cls.scheduleNote) {
         parts.push(`Schedule: ${cls.scheduleNote}`);
@@ -528,21 +703,32 @@
 
     const facts = document.createElement("div");
     facts.className = "branch-facts";
-    const claims = branch.claims || {};
-
-    const kidsOk = claims.childrenClasses?.status === "verified";
+    const anyKidsConfirmed = classesToShow.some((cls) =>
+      isClassChildrenVerified(cls, branch)
+    );
+    const allKidsConfirmed = classesToShow.every((cls) =>
+      isClassChildrenVerified(cls, branch)
+    );
     facts.appendChild(
       createChip(
-        kidsOk ? "Kids classes confirmed" : "Kids batches unverified — confirm directly",
-        kidsOk ? "chip-kids-confirmed" : "chip-unverified"
+        allKidsConfirmed
+          ? "Kids classes confirmed"
+          : anyKidsConfirmed
+            ? "Some programmes kids-confirmed"
+            : "Kids batches unverified — confirm directly",
+        anyKidsConfirmed ? "chip-kids-confirmed" : "chip-unverified"
       )
     );
 
-    const ageOk = claims.ageRange?.status === "verified";
+    const anyAgeConfirmed = classesToShow.some((cls) =>
+      isClassAgeVerified(cls, branch)
+    );
     facts.appendChild(
       createChip(
-        ageOk ? "Age range confirmed" : "Age range not listed — confirm directly",
-        ageOk ? "chip-age-confirmed" : "chip-unverified"
+        anyAgeConfirmed
+          ? "Age range listed for confirmed programmes"
+          : "Age range not listed — confirm directly",
+        anyAgeConfirmed ? "chip-age-confirmed" : "chip-unverified"
       )
     );
 
@@ -563,13 +749,18 @@
     }
 
     if (contact.website) {
-      actions.appendChild(createExternalButton("Branch page ↗", contact.website, "btn-secondary"));
+      actions.appendChild(
+        createExternalButton("Branch page ↗", contact.website, "btn-secondary")
+      );
     }
 
-    actions.appendChild(createExternalButton("Map ↗", getMapsHref(org, branch), "btn-secondary"));
+    actions.appendChild(
+      createExternalButton("Map ↗", getMapsHref(org, branch), "btn-secondary")
+    );
 
     const provenance = document.createElement("div");
     provenance.className = "branch-provenance";
+    const claims = branch.claims || {};
     const addrClaim = claims.existenceAndAddress || {};
     provenance.textContent = `Address & contact: ${addrClaim.status === "verified" ? "Verified" : "Unverified"} (${addrClaim.source || "Public info"}, checked ${addrClaim.checkedAt || "2026-12-05"}) `;
     if (addrClaim.sourceUrl) {
@@ -586,10 +777,54 @@
     return card;
   }
 
-  function openDialog(entry, highlightBranchId = null) {
+  function buildUrlWithState(academyId) {
+    const url = new URL(window.location.href);
+    const params = url.searchParams;
+
+    if (state.query.trim()) params.set("q", state.query.trim());
+    else params.delete("q");
+
+    if (state.category !== "all") params.set("category", state.category);
+    else params.delete("category");
+
+    if (state.locality !== "all") params.set("locality", state.locality);
+    else params.delete("locality");
+
+    if (state.age !== "all") params.set("age", state.age);
+    else params.delete("age");
+
+    if (academyId) params.set("academy", academyId);
+    else params.delete("academy");
+
+    params.delete("listing");
+    return url.toString();
+  }
+
+  function syncUrlState() {
+    window.history.replaceState(
+      activeOrgId ? { academy: activeOrgId } : null,
+      "",
+      buildUrlWithState(activeOrgId)
+    );
+  }
+
+  function openDialog(entry, highlightBranchId = null, { pushHistory = true } = {}) {
     const { org, primaryBranches, otherBranches } = entry;
+    const alreadyOpenSameOrg = els.dialog.open && activeOrgId === org.id;
     activeOrgId = org.id;
-    syncUrlState();
+
+    if (pushHistory && !alreadyOpenSameOrg) {
+      window.history.pushState(
+        { academy: org.id },
+        "",
+        buildUrlWithState(org.id)
+      );
+      dialogPushedHistory = true;
+    } else if (!pushHistory) {
+      dialogPushedHistory = Boolean(
+        window.history.state && window.history.state.academy
+      );
+    }
 
     const media = getImageMedia(org, entry.primaryCategoryId);
     const modalImg = createMediaImage(media);
@@ -648,10 +883,12 @@
 
     els.dialogCopyLink.textContent = "Copy academy link";
 
-    if (typeof els.dialog.showModal === "function") {
-      els.dialog.showModal();
-    } else {
-      els.dialog.setAttribute("open", "");
+    if (!els.dialog.open) {
+      if (typeof els.dialog.showModal === "function") {
+        els.dialog.showModal();
+      } else {
+        els.dialog.setAttribute("open", "");
+      }
     }
   }
 
@@ -660,32 +897,24 @@
       els.dialog.close();
     } else {
       els.dialog.removeAttribute("open");
+      handleDialogClosed();
     }
-    activeOrgId = null;
-    syncUrlState();
   }
 
-  function syncUrlState() {
-    const url = new URL(window.location.href);
-    const params = url.searchParams;
+  function handleDialogClosed() {
+    activeOrgId = null;
+    if (suppressCloseHistory) {
+      suppressCloseHistory = false;
+      return;
+    }
 
-    if (state.query.trim()) params.set("q", state.query.trim());
-    else params.delete("q");
-
-    if (state.category !== "all") params.set("category", state.category);
-    else params.delete("category");
-
-    if (state.locality !== "all") params.set("locality", state.locality);
-    else params.delete("locality");
-
-    if (state.age !== "all") params.set("age", state.age);
-    else params.delete("age");
-
-    if (activeOrgId) params.set("academy", activeOrgId);
-    else params.delete("academy");
-
-    params.delete("listing");
-    window.history.replaceState({}, "", url.toString());
+    if (dialogPushedHistory) {
+      dialogPushedHistory = false;
+      dialogClosingViaBack = true;
+      window.history.back();
+    } else {
+      syncUrlState();
+    }
   }
 
   function updateControls() {
@@ -703,66 +932,162 @@
     els.resetBtn.classList.toggle("is-hidden", !hasFilters);
   }
 
-  function renderEmptyState(message) {
+  function findSuggestedCategory(tokens) {
+    for (const token of tokens) {
+      if (EMPTY_CATEGORY_HINTS[token]) {
+        return EMPTY_CATEGORY_HINTS[token];
+      }
+    }
+    return null;
+  }
+
+  function renderEmptyState({ message, hasMatchesAcrossAllLocalities, tokens }) {
     const box = document.createElement("div");
     box.className = "status-box";
 
     const p = document.createElement("p");
     p.textContent = message;
 
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn btn-secondary";
-    btn.textContent = "Reset search & filters";
-    btn.addEventListener("click", resetFilters);
+    const actions = document.createElement("div");
+    actions.className = "status-actions";
 
-    box.append(p, btn);
+    if (state.locality !== "all" && hasMatchesAcrossAllLocalities) {
+      const expandBtn = document.createElement("button");
+      expandBtn.type = "button";
+      expandBtn.className = "btn btn-call";
+      expandBtn.textContent = "Search across all 8 Ahmedabad localities";
+      expandBtn.addEventListener("click", () => {
+        state.locality = "all";
+        els.localitySelect.value = "all";
+        render();
+      });
+      actions.appendChild(expandBtn);
+    }
+
+    const suggestedCatId = findSuggestedCategory(tokens);
+    if (suggestedCatId && state.category !== suggestedCatId) {
+      const catLabel = state.categoryLabelById[suggestedCatId] || suggestedCatId;
+      const catBtn = document.createElement("button");
+      catBtn.type = "button";
+      catBtn.className = "btn btn-secondary";
+      catBtn.textContent = `Browse ${catLabel} academies`;
+      catBtn.addEventListener("click", () => {
+        state.query = "";
+        els.searchInput.value = "";
+        state.category = suggestedCatId;
+        render();
+      });
+      actions.appendChild(catBtn);
+    }
+
+    if (state.query.trim() !== "") {
+      const clearSearchBtn = document.createElement("button");
+      clearSearchBtn.type = "button";
+      clearSearchBtn.className = "btn btn-secondary";
+      clearSearchBtn.textContent = "Clear search text";
+      clearSearchBtn.addEventListener("click", () => {
+        state.query = "";
+        els.searchInput.value = "";
+        render();
+      });
+      actions.appendChild(clearSearchBtn);
+    }
+
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "btn btn-secondary";
+    resetBtn.textContent = "Clear all filters";
+    resetBtn.addEventListener("click", resetFilters);
+    actions.appendChild(resetBtn);
+
+    box.append(p, actions);
     els.resultsContainer.replaceChildren(box);
   }
 
-  function render() {
-    updateControls();
-    syncUrlState();
+  function appendAgeClassifiedSections(sections, prefix, entries, confirmedSubtitle, unlistedSubtitle) {
+    if (entries.length === 0) return;
+    if (state.age === "all") {
+      sections.push(renderSection(prefix, confirmedSubtitle, entries));
+      return;
+    }
 
-    const { exactEntries, nearbyEntries, allEntries, nearbyLocalities } =
+    const confirmed = entries.filter((e) => e.ageRank === 0);
+    const unlisted = entries.filter((e) => e.ageRank === 1);
+
+    if (confirmed.length > 0) {
+      sections.push(
+        renderSection(
+          `${prefix} — Confirmed for selected age`,
+          confirmedSubtitle || "Age eligibility explicitly stated on the official public source",
+          confirmed
+        )
+      );
+    }
+    if (unlisted.length > 0) {
+      sections.push(
+        renderSection(
+          `${prefix} — Age range unlisted — confirm directly`,
+          unlistedSubtitle || "Matching listings whose public source does not list child age cutoffs",
+          unlisted
+        )
+      );
+    }
+  }
+
+  function render({ skipUrlSync = false } = {}) {
+    updateControls();
+    if (!skipUrlSync) {
+      syncUrlState();
+    }
+
+    const { exactEntries, nearbyEntries, allEntries, nearbyLocalities, tokens } =
       buildAcademyGroups();
 
     if (state.locality !== "all") {
       activeAcademyEntries = [...exactEntries, ...nearbyEntries];
       const total = activeAcademyEntries.length;
 
-      els.resultsSummary.textContent =
-        total === 0
-          ? `No matching academies in ${state.locality} or nearby areas`
-          : `${exactEntries.length} ${exactEntries.length === 1 ? "academy" : "academies"} in ${state.locality} · ${nearbyEntries.length} in nearby areas`;
+      if (total === 0) {
+        els.resultsSummary.textContent = `No matching academies in ${state.locality} or nearby areas`;
+      } else if (state.age !== "all") {
+        const confirmedCount = activeAcademyEntries.filter((e) => e.ageRank === 0).length;
+        const unlistedCount = activeAcademyEntries.filter((e) => e.ageRank === 1).length;
+        els.resultsSummary.textContent = `${exactEntries.length} in ${state.locality} · ${nearbyEntries.length} nearby (${confirmedCount} age-confirmed · ${unlistedCount} age unlisted)`;
+      } else {
+        els.resultsSummary.textContent = `${exactEntries.length} ${exactEntries.length === 1 ? "academy" : "academies"} in ${state.locality} · ${nearbyEntries.length} in nearby areas`;
+      }
 
       const sections = [];
-      if (exactEntries.length > 0) {
-        sections.push(
-          renderSection(
-            `In ${state.locality}`,
-            state.age !== "all"
-              ? "Confirmed age matches shown first; unlisted ages marked for confirmation"
-              : null,
-            exactEntries
-          )
-        );
-      }
-
-      if (nearbyEntries.length > 0) {
-        sections.push(
-          renderSection(
-            `Nearby areas (${nearbyLocalities.join(", ")})`,
-            "Academies with branches in nearby neighbourhoods",
-            nearbyEntries
-          )
-        );
-      }
+      appendAgeClassifiedSections(
+        sections,
+        `In ${state.locality}`,
+        exactEntries,
+        state.age !== "all" ? "Age eligibility explicitly stated for matching programmes" : null,
+        "Matching local listings whose public source does not list exact age cutoffs"
+      );
+      appendAgeClassifiedSections(
+        sections,
+        `Nearby areas (${nearbyLocalities.join(", ")})`,
+        nearbyEntries,
+        state.age !== "all"
+          ? "Nearby academies with confirmed age eligibility for matching programmes"
+          : "Academies with branches in nearby neighbourhoods",
+        "Nearby academies whose public source does not list exact age cutoffs"
+      );
 
       if (sections.length === 0) {
-        renderEmptyState(
-          `No matching academies found in ${state.locality} or nearby areas (${nearbyLocalities.join(", ")}).`
-        );
+        const allLocalityCheck = buildAcademyGroups("all").allEntries.length > 0;
+        const msg = allLocalityCheck
+          ? `No matching listings in ${state.locality} or nearby areas (${nearbyLocalities.join(", ")}), though matching academies exist elsewhere in our covered Ahmedabad areas.`
+          : state.query.trim()
+            ? `No matching listings are currently available in our covered Ahmedabad areas for "${state.query.trim()}".`
+            : `No matching listings found in ${state.locality} or nearby areas (${nearbyLocalities.join(", ")}).`;
+
+        renderEmptyState({
+          message: msg,
+          hasMatchesAcrossAllLocalities: allLocalityCheck,
+          tokens
+        });
       } else {
         els.resultsContainer.replaceChildren(...sections);
       }
@@ -773,7 +1098,14 @@
 
     if (allEntries.length === 0) {
       els.resultsSummary.textContent = "Showing 0 academies";
-      renderEmptyState("No academies match your current search or filters.");
+      const msg = state.query.trim()
+        ? `No matching listings are currently available in our covered Ahmedabad areas for "${state.query.trim()}".`
+        : "No academies match your current filters.";
+      renderEmptyState({
+        message: msg,
+        hasMatchesAcrossAllLocalities: false,
+        tokens
+      });
       return;
     }
 
@@ -781,7 +1113,8 @@
       const confirmedAge = allEntries.filter((e) => e.ageRank === 0);
       const unlistedAge = allEntries.filter((e) => e.ageRank === 1);
 
-      els.resultsSummary.textContent = `Showing ${allEntries.length} academies (${confirmedAge.length} age-confirmed · ${unlistedAge.length} age unlisted)`;
+      const academyWord = allEntries.length === 1 ? "academy" : "academies";
+      els.resultsSummary.textContent = `Showing ${allEntries.length} ${academyWord} (${confirmedAge.length} age-confirmed · ${unlistedAge.length} age unlisted)`;
 
       const sections = [];
       if (confirmedAge.length > 0) {
@@ -860,31 +1193,46 @@
     els.categoryFilters.replaceChildren(...catButtons);
   }
 
-  function applyInitialUrlParams() {
+  function applyUrlParamsToState() {
     const params = new URLSearchParams(window.location.search);
 
-    const q = params.get("q");
-    if (q) {
-      state.query = q;
-      els.searchInput.value = q;
-    }
+    const q = params.get("q") || "";
+    state.query = q;
+    els.searchInput.value = q;
 
     const cat = params.get("category");
-    if (cat && state.meta.categories.some((c) => c.id === cat)) {
-      state.category = cat;
-    }
+    state.category =
+      cat && state.meta.categories.some((c) => c.id === cat) ? cat : "all";
 
     const loc = params.get("locality");
-    if (loc && state.meta.localities.includes(loc)) {
-      state.locality = loc;
-      els.localitySelect.value = loc;
-    }
+    state.locality =
+      loc && state.meta.localities.includes(loc) ? loc : "all";
+    els.localitySelect.value = state.locality;
 
     const age = params.get("age");
-    if (age && state.meta.ageGroups.some((a) => a.id === age)) {
-      state.age = age;
-      els.ageSelect.value = age;
+    state.age =
+      age && state.meta.ageGroups.some((a) => a.id === age) ? age : "all";
+    els.ageSelect.value = state.age;
+
+    return params;
+  }
+
+  function findAcademyEntryById(orgId) {
+    let entry = activeAcademyEntries.find((e) => e.org.id === orgId);
+    if (!entry) {
+      const fallbackOrg = state.organizations.find((o) => o.id === orgId);
+      if (fallbackOrg) {
+        entry = summarizeAcademyEntry(
+          fallbackOrg,
+          fallbackOrg.branches,
+          [],
+          [],
+          "all",
+          []
+        );
+      }
     }
+    return entry || null;
   }
 
   function bindEvents() {
@@ -913,21 +1261,41 @@
     els.resetBtn.addEventListener("click", resetFilters);
     els.dialogClose.addEventListener("click", closeDialog);
 
-    els.dialog.addEventListener("close", () => {
-      activeOrgId = null;
-      syncUrlState();
-    });
+    els.dialog.addEventListener("close", handleDialogClosed);
 
     els.dialog.addEventListener("click", (event) => {
       if (event.target === els.dialog) closeDialog();
     });
 
+    window.addEventListener("popstate", () => {
+      if (!state.meta) return;
+      if (dialogClosingViaBack) {
+        dialogClosingViaBack = false;
+        return;
+      }
+      const params = applyUrlParamsToState();
+      render({ skipUrlSync: true });
+
+      const academyId = params.get("academy");
+      if (academyId) {
+        const entry = findAcademyEntryById(academyId);
+        if (entry) {
+          openDialog(entry, null, { pushHistory: false });
+        }
+      } else {
+        dialogPushedHistory = false;
+        activeOrgId = null;
+        if (els.dialog.open) {
+          suppressCloseHistory = true;
+          els.dialog.close();
+        }
+      }
+    });
+
     els.dialogCopyLink.addEventListener("click", async () => {
       if (!activeOrgId) return;
-      const shareUrl = new URL(window.location.href);
-      shareUrl.searchParams.set("academy", activeOrgId);
       try {
-        await navigator.clipboard.writeText(shareUrl.toString());
+        await navigator.clipboard.writeText(buildUrlWithState(activeOrgId));
         els.dialogCopyLink.textContent = "Link copied";
       } catch {
         els.dialogCopyLink.textContent = "Copy unavailable";
@@ -946,15 +1314,12 @@
       state.meta = data.meta;
       state.organizations = normalizeOrganizations(data);
       populateFilterControls();
-      applyInitialUrlParams();
+      const params = applyUrlParamsToState();
 
-      const params = new URLSearchParams(window.location.search);
       const requestedAcademy = params.get("academy");
       const requestedBranch = params.get("listing");
 
-      let initialEntry = null;
       let highlightBranchId = null;
-
       if (requestedAcademy) {
         activeOrgId = requestedAcademy;
       } else if (requestedBranch) {
@@ -970,21 +1335,9 @@
       render();
 
       if (activeOrgId) {
-        initialEntry = activeAcademyEntries.find((e) => e.org.id === activeOrgId);
-        if (!initialEntry) {
-          const fallbackOrg = state.organizations.find((o) => o.id === activeOrgId);
-          if (fallbackOrg) {
-            initialEntry = summarizeAcademyEntry(
-              fallbackOrg,
-              fallbackOrg.branches,
-              [],
-              [],
-              "all"
-            );
-          }
-        }
+        const initialEntry = findAcademyEntryById(activeOrgId);
         if (initialEntry) {
-          openDialog(initialEntry, highlightBranchId);
+          openDialog(initialEntry, highlightBranchId, { pushHistory: false });
         } else {
           activeOrgId = null;
           syncUrlState();
