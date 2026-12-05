@@ -43,6 +43,14 @@
       "id": "khandekars-music",
       "name": "Khandekars Music",
       "website": "https://khandekarsmusic.com/",
+      "primaryCategory": "music",
+      "image": {
+        "imageUrl": null,
+        "imageSource": "https://khandekarsmusic.com/",
+        "imageRightsStatus": "rights_unclear",
+        "imageAlt": null,
+        "imageUpdatedAt": "2026-12-05"
+      },
       "branches": [
         {
           "id": "khandekars-music-satellite",
@@ -250,6 +258,14 @@
       "id": "afc-dance-academy",
       "name": "AFC Dance Academy (Artist Feature Company)",
       "website": "https://afcdancecompany.in/",
+      "primaryCategory": "dance",
+      "image": {
+        "imageUrl": null,
+        "imageSource": "https://afcdancecompany.in/",
+        "imageRightsStatus": "identifiable_children_and_rights_unclear",
+        "imageAlt": null,
+        "imageUpdatedAt": "2026-12-05"
+      },
       "branches": [
         {
           "id": "afc-dance-vastrapur",
@@ -307,6 +323,14 @@
       "id": "manch-dance-studio",
       "name": "Manch Dance Studio",
       "website": "https://manchforeverybody.com/",
+      "primaryCategory": "dance",
+      "image": {
+        "imageUrl": null,
+        "imageSource": "https://manchforeverybody.com/",
+        "imageRightsStatus": "unavailable",
+        "imageAlt": null,
+        "imageUpdatedAt": "2026-12-05"
+      },
       "branches": [
         {
           "id": "manch-dance-prahlad-nagar",
@@ -367,6 +391,14 @@
       "id": "karate-do-gojukai-gujarat",
       "name": "Karate-Do Gojukai India Gujarat (KGI)",
       "website": "https://ahmedabadkarate.com/",
+      "primaryCategory": "martial-arts",
+      "image": {
+        "imageUrl": null,
+        "imageSource": "https://ahmedabadkarate.com/",
+        "imageRightsStatus": "rights_unclear",
+        "imageAlt": null,
+        "imageUpdatedAt": "2026-12-05"
+      },
       "branches": [
         {
           "id": "kgi-shyamal-satellite",
@@ -474,6 +506,14 @@
       "id": "ahmedabad-sports-academy",
       "name": "Ahmedabad Sports Academy (ASA)",
       "website": "https://ahmedabadsportsacademy.com/",
+      "primaryCategory": "sports",
+      "image": {
+        "imageUrl": null,
+        "imageSource": "https://ahmedabadsportsacademy.com/",
+        "imageRightsStatus": "identifiable_children_and_rights_unclear",
+        "imageAlt": null,
+        "imageUpdatedAt": "2026-12-05"
+      },
       "branches": [
         {
           "id": "asa-bopal-shela",
@@ -628,6 +668,14 @@
       "id": "neon-sports-academy",
       "name": "Neon Sports Academy",
       "website": "https://neonsportsacademy.com/",
+      "primaryCategory": "sports",
+      "image": {
+        "imageUrl": null,
+        "imageSource": "https://neonsportsacademy.com/",
+        "imageRightsStatus": "unavailable",
+        "imageAlt": null,
+        "imageUpdatedAt": "2026-12-05"
+      },
       "branches": [
         {
           "id": "neon-sports-thaltej",
@@ -685,6 +733,14 @@
       "id": "dhyan-chess-academy",
       "name": "Dhyan Chess Academy",
       "website": "https://www.dhyanchessacademy.com/",
+      "primaryCategory": "sports",
+      "image": {
+        "imageUrl": null,
+        "imageSource": "https://www.dhyanchessacademy.com/",
+        "imageRightsStatus": "rights_unclear",
+        "imageAlt": null,
+        "imageUpdatedAt": "2026-12-05"
+      },
       "branches": [
         {
           "id": "dhyan-chess-bodakdev",
@@ -742,6 +798,14 @@
       "id": "rathore-drawing",
       "name": "Rathore Drawing Institute (BRDS)",
       "website": "https://rathoredrawing.com/",
+      "primaryCategory": "art-craft",
+      "image": {
+        "imageUrl": null,
+        "imageSource": "https://rathoredrawing.com/",
+        "imageRightsStatus": "unavailable",
+        "imageAlt": null,
+        "imageUpdatedAt": "2026-12-05"
+      },
       "branches": [
         {
           "id": "rathore-drawing-satellite",
@@ -849,6 +913,14 @@
       "id": "sky-blue-art-activities",
       "name": "Sky Blue Art Activities",
       "website": "https://www.skyblueartactivities.com/",
+      "primaryCategory": "art-craft",
+      "image": {
+        "imageUrl": null,
+        "imageSource": "https://www.skyblueartactivities.com/",
+        "imageRightsStatus": "rights_unclear",
+        "imageAlt": null,
+        "imageUpdatedAt": "2026-12-05"
+      },
       "branches": [
         {
           "id": "skyblue-art-satellite",
@@ -906,6 +978,14 @@
       "id": "young-techies-lab",
       "name": "Young Techies Lab",
       "website": "https://youngtechieslab.com/",
+      "primaryCategory": "skills-learning",
+      "image": {
+        "imageUrl": null,
+        "imageSource": "https://youngtechieslab.com/",
+        "imageRightsStatus": "identifiable_children_and_rights_unclear",
+        "imageAlt": null,
+        "imageUpdatedAt": "2026-12-05"
+      },
       "branches": [
         {
           "id": "young-techies-satellite",
@@ -963,6 +1043,14 @@
       "id": "robotrix-india",
       "name": "Robotrix India",
       "website": "https://robotrix.in/",
+      "primaryCategory": "skills-learning",
+      "image": {
+        "imageUrl": null,
+        "imageSource": "https://robotrix.in/",
+        "imageRightsStatus": "identifiable_children_and_rights_unclear",
+        "imageAlt": null,
+        "imageUpdatedAt": "2026-12-05"
+      },
       "branches": [
         {
           "id": "robotrix-south-bopal",
@@ -1023,6 +1111,14 @@
       "id": "moxobot-education",
       "name": "Moxobot Education",
       "website": "https://www.moxobot.com/",
+      "primaryCategory": "skills-learning",
+      "image": {
+        "imageUrl": null,
+        "imageSource": "https://www.moxobot.com/",
+        "imageRightsStatus": "rights_unclear",
+        "imageAlt": null,
+        "imageUpdatedAt": "2026-12-05"
+      },
       "branches": [
         {
           "id": "moxobot-bodakdev",
@@ -1083,6 +1179,14 @@
       "id": "aloha-gujarat",
       "name": "ALOHA Gujarat",
       "website": "https://alohagujarat.com/",
+      "primaryCategory": "skills-learning",
+      "image": {
+        "imageUrl": null,
+        "imageSource": "https://alohagujarat.com/",
+        "imageRightsStatus": "unavailable",
+        "imageAlt": null,
+        "imageUpdatedAt": "2026-12-05"
+      },
       "branches": [
         {
           "id": "aloha-satellite-mansi",

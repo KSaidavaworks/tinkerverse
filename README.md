@@ -6,10 +6,11 @@ Tinkerverse is strictly discovery-focused: no parent accounts, no online booking
 
 ## Project Structure
 
-- `index.html` — Search-led homepage and accessible listing detail dialog
-- `styles.css` — Mobile-first, responsive directory styling
-- `app.js` — Client-side loading, search, category/locality/age filtering, exact vs. nearby locality grouping, and fact-verification view
-- `data/listings.json` — Structured directory (`meta`, `organizations` → `branches` → `classes`, plus per-fact `claims`)
+- `index.html` — Search-led homepage and accessible academy details dialog
+- `styles.css` — Mobile-first, responsive discovery layout
+- `app.js` — Client-side loading, search, category/locality/age filtering, academy-level grouping, exact vs. nearby locality separation, and image placeholder fallback
+- `data/listings.json` — Structured directory (`meta`, `organizations` → `branches` → `classes`, per-fact `claims`, and per-organisation `image` metadata)
+- `assets/placeholders/` — Category-specific SVG illustrations used when an academy does not have a rights-verified photograph
 
 ## Run Locally
 
@@ -30,9 +31,9 @@ Then open `http://localhost:8080` in your browser.
 
 ## Data Model & Adding a Listing
 
-`data/listings.json` uses an **Organisation → Branches → Classes** hierarchy so a multi-branch institution appears once per physical branch, and each branch renders as a single card even when it teaches multiple disciplines:
+`data/listings.json` uses an **Organisation → Branches → Classes** hierarchy so each academy appears once in search results, while multiple physical branches (and their branch-specific classes) are grouped inside that academy's listing:
 
-- `organizations[]`: `id`, `name`, `website`, `branches[]`
+- `organizations[]`: `id`, `name`, `website`, `primaryCategory`, `image` (`imageUrl`, `imageSource`, `imageRightsStatus`, `imageAlt`, `imageUpdatedAt`), `branches[]`
 - `branches[]`: `id` (unique kebab-case), `branchName`, `locality` (one of the 8 canonical Ahmedabad localities), `address`, `mapsQuery`, `contact` (`phone`, `whatsapp`, `website`, `mapsUrl`), `classes[]`, `claims`, `status` (`"active"` or `"needs_review"`)
 - `classes[]`: `title`, `category` (`dance`, `music`, `sports`, `art-craft`, `martial-arts`, `skills-learning`), `subcategories[]`, `summary`, `ageGroups[]` (`"3-5"`, `"6-9"`, `"10-13"`, `"14+"`), `ageLabel`, `scheduleNote`
 

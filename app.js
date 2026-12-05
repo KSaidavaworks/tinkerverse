@@ -1,9 +1,19 @@
 (() => {
   "use strict";
 
+  const PLACEHOLDER_BY_CATEGORY = {
+    dance: "assets/placeholders/dance.svg",
+    music: "assets/placeholders/music.svg",
+    sports: "assets/placeholders/sports.svg",
+    "art-craft": "assets/placeholders/art-craft.svg",
+    "martial-arts": "assets/placeholders/martial-arts.svg",
+    "skills-learning": "assets/placeholders/skills-learning.svg"
+  };
+
   const state = {
     meta: null,
-    branches: [],
+    categoryLabelById: {},
+    organizations: [],
     query: "",
     category: "all",
     locality: "all",
@@ -20,115 +30,304 @@
     resultsContainer: document.getElementById("results-container"),
     dialog: document.getElementById("detail-dialog"),
     dialogClose: document.getElementById("dialog-close"),
-    dialogKicker: document.getElementById("dialog-kicker"),
+    dialogImage: document.getElementById("dialog-image"),
+    dialogImageNote: document.getElementById("dialog-image-note"),
+    dialogCategory: document.getElementById("dialog-category"),
     dialogTitle: document.getElementById("dialog-title"),
-    dialogAddress: document.getElementById("dialog-address"),
-    dialogClasses: document.getElementById("dialog-classes"),
-    dialogClaims: document.getElementById("dialog-claims"),
-    dialogActions: document.getElementById("dialog-actions")
+    dialogOrgWebsite: document.getElementById("dialog-org-website"),
+    dialogSubcategories: document.getElementById("dialog-subcategories"),
+    dialogBranchesHeading: document.getElementById("dialog-branches-heading"),
+    dialogBranches: document.getElementById("dialog-branches"),
+    dialogOtherWrap: document.getElementById("dialog-other-branches-wrap"),
+    dialogOtherSummary: document.getElementById("dialog-other-branches-summary"),
+    dialogOtherBranches: document.getElementById("dialog-other-branches"),
+    dialogCopyLink: document.getElementById("dialog-copy-link")
   };
 
-  let activeBranchId = null;
+  let activeOrgId = null;
+  let activeAcademyEntries = [];
 
-  function normalizeBranches(data) {
-    const categoryLabelById = Object.fromEntries(
+  function normalizeOrganizations(data) {
+    state.categoryLabelById = Object.fromEntries(
       data.meta.categories.map((cat) => [cat.id, cat.label])
     );
 
     const seenBranchIds = new Set();
-    const list = [];
 
-    data.organizations.forEach((org) => {
-      (org.branches || []).forEach((branch) => {
-        if (branch.status && branch.status !== "active") return;
-        if (seenBranchIds.has(branch.id)) {
-          console.warn(`Duplicate branch id skipped: ${branch.id}`);
-          return;
-        }
-        seenBranchIds.add(branch.id);
+    return (data.organizations || [])
+      .map((org) => {
+        const branches = [];
+        (org.branches || []).forEach((branch) => {
+          if (branch.status && branch.status !== "active") return;
+          if (seenBranchIds.has(branch.id)) {
+            console.warn(`Duplicate branch id skipped: ${branch.id}`);
+            return;
+          }
+          seenBranchIds.add(branch.id);
 
-        const classes = branch.classes || [];
-        const categoryIds = Array.from(new Set(classes.map((c) => c.category)));
-        const categoryLabels = categoryIds.map((id) => categoryLabelById[id] || id);
-        const subcategories = Array.from(
-          new Set(classes.flatMap((c) => c.subcategories || []))
-        );
-        const ageGroups = Array.from(
-          new Set(classes.flatMap((c) => c.ageGroups || []))
-        );
-        const ageLabels = Array.from(
-          new Set(classes.map((c) => c.ageLabel).filter(Boolean))
-        );
-        const summaries = classes.map((c) => c.summary).filter(Boolean);
+          const classes = (branch.classes || []).map((cls) => ({
+            ...cls,
+            categoryLabel: state.categoryLabelById[cls.category] || cls.category
+          }));
 
-        const searchText = [
-          org.name,
-          branch.branchName,
-          branch.locality,
-          branch.address,
-          ...categoryLabels,
-          ...subcategories,
-          ...classes.map((c) => c.title),
-          ...summaries
+          branches.push({
+            ...branch,
+            classes
+          });
+        });
+
+        const primaryCategory =
+          org.primaryCategory ||
+          branches[0]?.classes[0]?.category ||
+          "skills-learning";
+
+        return {
+          ...org,
+          primaryCategory,
+          primaryCategoryLabel:
+            state.categoryLabelById[primaryCategory] || primaryCategory,
+          branches
+        };
+      })
+      .filter((org) => org.branches.length > 0);
+  }
+
+  function getClassAgeRank(cls, branch, targetAge) {
+    if (targetAge === "all") return 0;
+    const isAgeVerified = branch.claims?.ageRange?.status === "verified";
+    const groups = cls.ageGroups || [];
+    if (isAgeVerified && groups.includes(targetAge)) return 0;
+    if (!isAgeVerified || groups.length === 0) return 1;
+    return -1;
+  }
+
+  function evaluateBranchForFilters(org, branch) {
+    let classes = branch.classes.slice();
+
+    if (state.category !== "all") {
+      classes = classes.filter((cls) => cls.category === state.category);
+    }
+
+    if (state.age !== "all") {
+      classes = classes.filter(
+        (cls) => getClassAgeRank(cls, branch, state.age) !== -1
+      );
+    }
+
+    if (classes.length === 0) return null;
+
+    const q = state.query.trim().toLowerCase();
+    if (q) {
+      const branchMetaText = [
+        org.name,
+        branch.branchName,
+        branch.locality,
+        branch.address
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      const branchMetaMatch = branchMetaText.includes(q);
+      const matchingClasses = classes.filter((cls) => {
+        const clsText = [
+          cls.title,
+          cls.categoryLabel,
+          ...(cls.subcategories || []),
+          cls.summary || ""
         ]
           .join(" ")
           .toLowerCase();
-
-        list.push({
-          ...branch,
-          orgId: org.id,
-          orgName: org.name,
-          orgWebsite: org.website || null,
-          categoryIds,
-          categoryLabels,
-          subcategories,
-          ageGroups,
-          ageLabel: ageLabels[0] || null,
-          primarySummary: summaries[0] || "",
-          searchText
-        });
+        return clsText.includes(q);
       });
-    });
 
-    return list;
-  }
+      if (!branchMetaMatch && matchingClasses.length === 0) {
+        return null;
+      }
 
-  function matchesBaseFilters(branch) {
-    const q = state.query.trim().toLowerCase();
-    if (q && !branch.searchText.includes(q)) return false;
-
-    if (state.category !== "all" && !branch.categoryIds.includes(state.category)) {
-      return false;
+      if (!branchMetaMatch && matchingClasses.length > 0) {
+        classes = matchingClasses;
+      }
     }
 
-    return true;
+    const ageRank =
+      state.age === "all"
+        ? 0
+        : Math.min(...classes.map((cls) => getClassAgeRank(cls, branch, state.age)));
+
+    return {
+      ...branch,
+      filteredClasses: classes,
+      ageRank
+    };
   }
 
-  function getAgeMatchRank(branch) {
-    if (state.age === "all") return 0;
-    const isAgeVerified = branch.claims?.ageRange?.status === "verified";
-    if (isAgeVerified && branch.ageGroups.includes(state.age)) return 0; // confirmed match
-    if (!isAgeVerified || branch.ageGroups.length === 0) return 1; // unlisted — confirm directly
-    return -1; // confirmed NOT in this age group
+  function summarizeAcademyEntry(org, primaryBranches, extraNearbyBranches, otherBranches, localityMode) {
+    const subcategories = Array.from(
+      new Set(
+        primaryBranches.flatMap((b) =>
+          b.filteredClasses.flatMap((c) => c.subcategories || [])
+        )
+      )
+    );
+
+    const categoryIds = Array.from(
+      new Set(primaryBranches.flatMap((b) => b.filteredClasses.map((c) => c.category)))
+    );
+
+    const displayCategory =
+      state.category !== "all"
+        ? state.categoryLabelById[state.category]
+        : state.categoryLabelById[categoryIds[0]] || org.primaryCategoryLabel;
+
+    const primaryCategoryId =
+      state.category !== "all"
+        ? state.category
+        : categoryIds[0] || org.primaryCategory;
+
+    const localities = Array.from(new Set(primaryBranches.map((b) => b.locality)));
+    const kidsConfirmed = primaryBranches.some(
+      (b) => b.claims?.childrenClasses?.status === "verified"
+    );
+    const ageConfirmed = primaryBranches.some(
+      (b) => b.claims?.ageRange?.status === "verified"
+    );
+    const ageLabels = Array.from(
+      new Set(
+        primaryBranches.flatMap((b) =>
+          b.filteredClasses.map((c) => c.ageLabel).filter(Boolean)
+        )
+      )
+    );
+    const ageRank =
+      state.age === "all"
+        ? 0
+        : Math.min(...primaryBranches.map((b) => b.ageRank));
+
+    return {
+      org,
+      primaryBranches,
+      extraNearbyBranches,
+      otherBranches,
+      localityMode,
+      displayCategory,
+      primaryCategoryId,
+      subcategories,
+      localities,
+      kidsConfirmed,
+      ageConfirmed,
+      ageLabel: ageLabels[0] || null,
+      ageRank
+    };
   }
 
-  function filterAndSortGroup(branches) {
-    return branches
-      .filter((branch) => getAgeMatchRank(branch) !== -1)
-      .sort((a, b) => {
-        const ageDiff = getAgeMatchRank(a) - getAgeMatchRank(b);
-        if (ageDiff !== 0) return ageDiff;
-        const kidsA = a.claims?.childrenClasses?.status === "verified" ? 0 : 1;
-        const kidsB = b.claims?.childrenClasses?.status === "verified" ? 0 : 1;
-        if (kidsA !== kidsB) return kidsA - kidsB;
-        return a.orgName.localeCompare(b.orgName);
+  function buildAcademyGroups() {
+    const nearbyLocalities =
+      state.locality !== "all" ? state.meta.nearbyMap[state.locality] || [] : [];
+
+    const exactEntries = [];
+    const nearbyEntries = [];
+    const allEntries = [];
+
+    state.organizations.forEach((org) => {
+      const matchedBranches = org.branches
+        .map((branch) => evaluateBranchForFilters(org, branch))
+        .filter(Boolean);
+
+      if (matchedBranches.length === 0) return;
+
+      const matchedIds = new Set(matchedBranches.map((b) => b.id));
+      const unmatchedBranches = org.branches.filter((b) => !matchedIds.has(b.id));
+
+      if (state.locality !== "all") {
+        const exactBranches = matchedBranches.filter(
+          (b) => b.locality === state.locality
+        );
+        const nearbyBranches = matchedBranches.filter((b) =>
+          nearbyLocalities.includes(b.locality)
+        );
+        const outsideBranches = [
+          ...matchedBranches.filter(
+            (b) => b.locality !== state.locality && !nearbyLocalities.includes(b.locality)
+          ),
+          ...unmatchedBranches
+        ];
+
+        if (exactBranches.length > 0) {
+          exactEntries.push(
+            summarizeAcademyEntry(
+              org,
+              exactBranches,
+              nearbyBranches,
+              [...nearbyBranches, ...outsideBranches],
+              "exact"
+            )
+          );
+        } else if (nearbyBranches.length > 0) {
+          nearbyEntries.push(
+            summarizeAcademyEntry(
+              org,
+              nearbyBranches,
+              [],
+              outsideBranches,
+              "nearby"
+            )
+          );
+        }
+        return;
+      }
+
+      allEntries.push(
+        summarizeAcademyEntry(org, matchedBranches, [], unmatchedBranches, "all")
+      );
+    });
+
+    const sortEntries = (entries) =>
+      entries.sort((a, b) => {
+        if (a.ageRank !== b.ageRank) return a.ageRank - b.ageRank;
+        if (a.kidsConfirmed !== b.kidsConfirmed) return a.kidsConfirmed ? -1 : 1;
+        return a.org.name.localeCompare(b.org.name);
       });
+
+    return {
+      exactEntries: sortEntries(exactEntries),
+      nearbyEntries: sortEntries(nearbyEntries),
+      allEntries: sortEntries(allEntries),
+      nearbyLocalities
+    };
   }
 
-  function getMapsHref(branch) {
-    if (branch.contact?.mapsUrl) return branch.contact.mapsUrl;
-    const query = branch.mapsQuery || `${branch.orgName}, ${branch.address}`;
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  function getImageMedia(org, categoryId) {
+    const placeholder =
+      PLACEHOLDER_BY_CATEGORY[categoryId] ||
+      PLACEHOLDER_BY_CATEGORY[org.primaryCategory] ||
+      PLACEHOLDER_BY_CATEGORY["skills-learning"];
+
+    const imgMeta = org.image || {};
+    const hasAuthenticUrl = Boolean(imgMeta.imageUrl);
+
+    return {
+      src: hasAuthenticUrl ? imgMeta.imageUrl : placeholder,
+      fallback: placeholder,
+      alt: hasAuthenticUrl
+        ? imgMeta.imageAlt || `${org.name} learning space`
+        : `${state.categoryLabelById[categoryId] || org.primaryCategoryLabel} category illustration`,
+      isPlaceholder: !hasAuthenticUrl,
+      rightsStatus: imgMeta.imageRightsStatus || "unavailable",
+      source: imgMeta.imageSource || org.website || null
+    };
+  }
+
+  function createMediaImage(media) {
+    const img = document.createElement("img");
+    img.src = media.src;
+    img.alt = media.alt;
+    img.loading = "lazy";
+    img.addEventListener("error", () => {
+      if (img.dataset.fallbackApplied === "1") return;
+      img.dataset.fallbackApplied = "1";
+      img.src = media.fallback;
+    });
+    return img;
   }
 
   function createChip(text, className) {
@@ -149,145 +348,113 @@
     return a;
   }
 
-  function renderContactButtons(container, branch, includeCopyLink) {
-    const contact = branch.contact || {};
-    const buttons = [];
-
-    if (contact.phone) {
-      const callLink = document.createElement("a");
-      callLink.className = "btn btn-call";
-      callLink.href = `tel:${contact.phone}`;
-      callLink.textContent = "Call";
-      buttons.push(callLink);
-    }
-
-    if (contact.whatsapp) {
-      buttons.push(createExternalButton("WhatsApp", contact.whatsapp, "btn-wa"));
-    }
-
-    const siteUrl = contact.website || branch.orgWebsite;
-    if (siteUrl) {
-      buttons.push(createExternalButton("Website", siteUrl, "btn-secondary"));
-    }
-
-    buttons.push(createExternalButton("Map", getMapsHref(branch), "btn-secondary"));
-
-    if (includeCopyLink) {
-      const copyBtn = document.createElement("button");
-      copyBtn.type = "button";
-      copyBtn.className = "btn btn-secondary";
-      copyBtn.textContent = "Copy link";
-      copyBtn.addEventListener("click", async () => {
-        const shareUrl = new URL(window.location.href);
-        shareUrl.searchParams.set("listing", branch.id);
-        try {
-          await navigator.clipboard.writeText(shareUrl.toString());
-          copyBtn.textContent = "Link copied";
-        } catch {
-          copyBtn.textContent = "Copy unavailable";
-        }
-      });
-      buttons.push(copyBtn);
-    }
-
-    container.replaceChildren(...buttons);
+  function getMapsHref(org, branch) {
+    if (branch.contact?.mapsUrl) return branch.contact.mapsUrl;
+    const query = branch.mapsQuery || `${org.name}, ${branch.address}`;
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
   }
 
-  function buildCard(branch) {
+  function formatLocationCount(count, isNearby) {
+    if (isNearby) {
+      return count === 1 ? "1 nearby branch" : `${count} nearby branches`;
+    }
+    return count === 1 ? "1 location" : `${count} locations`;
+  }
+
+  function buildAcademyCard(entry) {
+    const { org, primaryBranches, extraNearbyBranches, localityMode } = entry;
     const article = document.createElement("article");
     article.className = "card";
 
+    const media = getImageMedia(org, entry.primaryCategoryId);
+
+    const mediaBtn = document.createElement("button");
+    mediaBtn.type = "button";
+    mediaBtn.className = "card-media-btn";
+    mediaBtn.setAttribute("aria-label", `View details for ${org.name}`);
+    mediaBtn.appendChild(createMediaImage(media));
+    mediaBtn.addEventListener("click", () => openDialog(entry));
+
+    const body = document.createElement("div");
+    body.className = "card-body";
+
     const top = document.createElement("div");
     top.className = "card-top";
+    top.appendChild(createChip(entry.displayCategory, "chip-cat"));
 
-    const localityEl = document.createElement("span");
-    localityEl.className = "card-locality";
-    localityEl.textContent = branch.locality;
-
-    const categoriesWrap = document.createElement("div");
-    categoriesWrap.className = "card-categories";
-    branch.categoryLabels.forEach((label) => {
-      categoriesWrap.appendChild(createChip(label, "chip-cat"));
-    });
-
-    top.append(localityEl, categoriesWrap);
+    const locCount = document.createElement("span");
+    locCount.className = "location-count";
+    locCount.textContent = formatLocationCount(
+      primaryBranches.length,
+      localityMode === "nearby"
+    );
+    top.appendChild(locCount);
 
     const title = document.createElement("h3");
     title.className = "card-title";
-    title.textContent = branch.orgName;
+    const titleBtn = document.createElement("button");
+    titleBtn.type = "button";
+    titleBtn.className = "card-title-btn";
+    titleBtn.textContent = org.name;
+    titleBtn.addEventListener("click", () => openDialog(entry));
+    title.appendChild(titleBtn);
 
-    const branchEl = document.createElement("p");
-    branchEl.className = "card-branch";
-    branchEl.textContent = branch.branchName;
+    const classesRow = document.createElement("div");
+    classesRow.className = "card-classes-row";
+    const maxVisibleClasses = 4;
+    entry.subcategories.slice(0, maxVisibleClasses).forEach((sub) => {
+      const pill = document.createElement("span");
+      pill.className = "class-pill";
+      pill.textContent = sub;
+      classesRow.appendChild(pill);
+    });
+    if (entry.subcategories.length > maxVisibleClasses) {
+      const more = document.createElement("span");
+      more.className = "class-pill";
+      more.textContent = `+${entry.subcategories.length - maxVisibleClasses} more`;
+      classesRow.appendChild(more);
+    }
 
-    const subcats = document.createElement("p");
-    subcats.className = "card-subcategories";
-    subcats.textContent = branch.subcategories.join(" · ");
+    const localitiesLine = document.createElement("p");
+    localitiesLine.className = "card-localities";
+    if (localityMode === "exact") {
+      const extraNote =
+        extraNearbyBranches.length > 0
+          ? ` (+${extraNearbyBranches.length} nearby)`
+          : "";
+      localitiesLine.textContent = `Locality: ${state.locality}${extraNote}`;
+    } else if (localityMode === "nearby") {
+      localitiesLine.textContent = `Nearby: ${entry.localities.join(", ")}`;
+    } else {
+      localitiesLine.textContent = entry.localities.join(" · ");
+    }
 
-    const summary = document.createElement("p");
-    summary.className = "card-summary";
-    summary.textContent = branch.primarySummary;
+    const trustLine = document.createElement("p");
+    trustLine.className = "card-trust-line";
+    const kidsText = entry.kidsConfirmed
+      ? "Kids classes confirmed"
+      : "Public info · confirm kids batches";
+    const ageText =
+      entry.ageConfirmed && entry.ageLabel
+        ? entry.ageLabel
+        : "Age: confirm directly";
+    trustLine.textContent = `${kidsText} · ${ageText}`;
 
-    const address = document.createElement("p");
-    address.className = "card-address";
-    address.textContent = branch.address;
-
-    const facts = document.createElement("div");
-    facts.className = "card-facts";
-
-    const kidsConfirmed = branch.claims?.childrenClasses?.status === "verified";
-    facts.appendChild(
-      createChip(
-        kidsConfirmed ? "Kids classes confirmed" : "Public listing · confirm kids batches",
-        kidsConfirmed ? "chip-kids-confirmed" : "chip-unverified"
-      )
-    );
-
-    const ageConfirmed = branch.claims?.ageRange?.status === "verified" && branch.ageLabel;
-    facts.appendChild(
-      createChip(
-        ageConfirmed ? `${branch.ageLabel} (confirmed)` : "Age range: confirm directly",
-        ageConfirmed ? "chip-age-confirmed" : "chip-unverified"
-      )
-    );
-
-    const actions = document.createElement("div");
-    actions.className = "card-actions";
-    renderContactButtons(actions, branch, false);
-
+    const footer = document.createElement("div");
+    footer.className = "card-footer";
     const detailsBtn = document.createElement("button");
     detailsBtn.type = "button";
-    detailsBtn.className = "btn btn-secondary";
-    detailsBtn.textContent = "Details";
-    detailsBtn.addEventListener("click", () => openDialog(branch));
-    actions.appendChild(detailsBtn);
+    detailsBtn.className = "btn btn-primary";
+    detailsBtn.textContent = "View details";
+    detailsBtn.addEventListener("click", () => openDialog(entry));
+    footer.appendChild(detailsBtn);
 
-    const checkedDate =
-      branch.claims?.existenceAndAddress?.checkedAt ||
-      branch.claims?.contact?.checkedAt ||
-      "2026-12-05";
-    const sourceName =
-      branch.claims?.existenceAndAddress?.source || "Public source";
-    const provenance = document.createElement("div");
-    provenance.className = "card-provenance";
-    provenance.textContent = `Source: ${sourceName} · Checked ${checkedDate}`;
-
-    article.append(
-      top,
-      title,
-      branchEl,
-      subcats,
-      summary,
-      address,
-      facts,
-      actions,
-      provenance
-    );
-
+    body.append(top, title, classesRow, localitiesLine, trustLine, footer);
+    article.append(mediaBtn, body);
     return article;
   }
 
-  function renderSection(titleText, subtitleText, branches) {
+  function renderSection(titleText, subtitleText, entries) {
     const section = document.createElement("section");
     section.className = "result-section";
 
@@ -296,7 +463,7 @@
 
     const h2 = document.createElement("h2");
     h2.className = "section-title";
-    h2.textContent = `${titleText} (${branches.length})`;
+    h2.textContent = `${titleText} (${entries.length})`;
     header.appendChild(h2);
 
     if (subtitleText) {
@@ -308,12 +475,194 @@
 
     const grid = document.createElement("div");
     grid.className = "card-grid";
-    branches.forEach((branch) => {
-      grid.appendChild(buildCard(branch));
+    entries.forEach((entry) => {
+      grid.appendChild(buildAcademyCard(entry));
     });
 
     section.append(header, grid);
     return section;
+  }
+
+  function buildBranchDetailCard(org, branch, classesToShow, highlightBranchId) {
+    const card = document.createElement("div");
+    card.className =
+      branch.id === highlightBranchId ? "branch-card is-highlighted" : "branch-card";
+
+    const header = document.createElement("div");
+    header.className = "branch-header";
+
+    const name = document.createElement("h4");
+    name.className = "branch-name";
+    name.textContent = branch.branchName;
+
+    header.append(name, createChip(branch.locality, "chip-kids-confirmed"));
+
+    const address = document.createElement("p");
+    address.className = "branch-address";
+    address.textContent = branch.address;
+
+    const classesWrap = document.createElement("div");
+    classesWrap.className = "branch-classes";
+    classesToShow.forEach((cls) => {
+      const item = document.createElement("div");
+      item.className = "branch-class-item";
+
+      const title = document.createElement("div");
+      title.className = "branch-class-title";
+      title.textContent = `${cls.title} — ${(cls.subcategories || []).join(", ")}`;
+
+      const meta = document.createElement("div");
+      meta.className = "branch-class-meta";
+      const parts = [cls.summary];
+      if (branch.claims?.ageRange?.status === "verified" && cls.ageLabel) {
+        parts.push(`Ages: ${cls.ageLabel}`);
+      }
+      if (cls.scheduleNote) {
+        parts.push(`Schedule: ${cls.scheduleNote}`);
+      }
+      meta.textContent = parts.filter(Boolean).join(" · ");
+
+      item.append(title, meta);
+      classesWrap.appendChild(item);
+    });
+
+    const facts = document.createElement("div");
+    facts.className = "branch-facts";
+    const claims = branch.claims || {};
+
+    const kidsOk = claims.childrenClasses?.status === "verified";
+    facts.appendChild(
+      createChip(
+        kidsOk ? "Kids classes confirmed" : "Kids batches unverified — confirm directly",
+        kidsOk ? "chip-kids-confirmed" : "chip-unverified"
+      )
+    );
+
+    const ageOk = claims.ageRange?.status === "verified";
+    facts.appendChild(
+      createChip(
+        ageOk ? "Age range confirmed" : "Age range not listed — confirm directly",
+        ageOk ? "chip-age-confirmed" : "chip-unverified"
+      )
+    );
+
+    const actions = document.createElement("div");
+    actions.className = "branch-actions";
+    const contact = branch.contact || {};
+
+    if (contact.phone) {
+      const callLink = document.createElement("a");
+      callLink.className = "btn btn-call";
+      callLink.href = `tel:${contact.phone}`;
+      callLink.textContent = `Call ${contact.phone}`;
+      actions.appendChild(callLink);
+    }
+
+    if (contact.whatsapp) {
+      actions.appendChild(createExternalButton("WhatsApp", contact.whatsapp, "btn-wa"));
+    }
+
+    if (contact.website) {
+      actions.appendChild(createExternalButton("Branch page ↗", contact.website, "btn-secondary"));
+    }
+
+    actions.appendChild(createExternalButton("Map ↗", getMapsHref(org, branch), "btn-secondary"));
+
+    const provenance = document.createElement("div");
+    provenance.className = "branch-provenance";
+    const addrClaim = claims.existenceAndAddress || {};
+    provenance.textContent = `Address & contact: ${addrClaim.status === "verified" ? "Verified" : "Unverified"} (${addrClaim.source || "Public info"}, checked ${addrClaim.checkedAt || "2026-12-05"}) `;
+    if (addrClaim.sourceUrl) {
+      const srcLink = document.createElement("a");
+      srcLink.href = addrClaim.sourceUrl;
+      srcLink.target = "_blank";
+      srcLink.rel = "noopener noreferrer";
+      srcLink.setAttribute("referrerpolicy", "no-referrer");
+      srcLink.textContent = "View source";
+      provenance.appendChild(srcLink);
+    }
+
+    card.append(header, address, classesWrap, facts, actions, provenance);
+    return card;
+  }
+
+  function openDialog(entry, highlightBranchId = null) {
+    const { org, primaryBranches, otherBranches } = entry;
+    activeOrgId = org.id;
+    syncUrlState();
+
+    const media = getImageMedia(org, entry.primaryCategoryId);
+    const modalImg = createMediaImage(media);
+    els.dialogImage.replaceWith(modalImg);
+    modalImg.id = "dialog-image";
+    els.dialogImage = modalImg;
+
+    els.dialogImageNote.textContent = media.isPlaceholder
+      ? "Category illustration (academy photo permissions pending)"
+      : `Official image · ${media.rightsStatus}`;
+
+    els.dialogCategory.textContent = entry.displayCategory;
+    els.dialogTitle.textContent = org.name;
+
+    if (org.website) {
+      els.dialogOrgWebsite.href = org.website;
+      els.dialogOrgWebsite.classList.remove("is-hidden");
+    } else {
+      els.dialogOrgWebsite.classList.add("is-hidden");
+      els.dialogOrgWebsite.removeAttribute("href");
+    }
+
+    els.dialogSubcategories.replaceChildren(
+      ...entry.subcategories.map((sub) => createChip(sub))
+    );
+
+    const hasFilterNarrowing = otherBranches.length > 0;
+    els.dialogBranchesHeading.textContent = hasFilterNarrowing
+      ? `Matching locations (${primaryBranches.length})`
+      : `Locations (${primaryBranches.length})`;
+
+    els.dialogBranches.replaceChildren(
+      ...primaryBranches.map((branch) =>
+        buildBranchDetailCard(
+          org,
+          branch,
+          branch.filteredClasses || branch.classes,
+          highlightBranchId
+        )
+      )
+    );
+
+    if (otherBranches.length > 0) {
+      els.dialogOtherWrap.classList.remove("is-hidden");
+      els.dialogOtherWrap.open = false;
+      els.dialogOtherSummary.textContent = `Other locations of ${org.name} (${otherBranches.length})`;
+      els.dialogOtherBranches.replaceChildren(
+        ...otherBranches.map((branch) =>
+          buildBranchDetailCard(org, branch, branch.classes, highlightBranchId)
+        )
+      );
+    } else {
+      els.dialogOtherWrap.classList.add("is-hidden");
+      els.dialogOtherBranches.replaceChildren();
+    }
+
+    els.dialogCopyLink.textContent = "Copy academy link";
+
+    if (typeof els.dialog.showModal === "function") {
+      els.dialog.showModal();
+    } else {
+      els.dialog.setAttribute("open", "");
+    }
+  }
+
+  function closeDialog() {
+    if (typeof els.dialog.close === "function" && els.dialog.open) {
+      els.dialog.close();
+    } else {
+      els.dialog.removeAttribute("open");
+    }
+    activeOrgId = null;
+    syncUrlState();
   }
 
   function syncUrlState() {
@@ -332,9 +681,10 @@
     if (state.age !== "all") params.set("age", state.age);
     else params.delete("age");
 
-    if (activeBranchId) params.set("listing", activeBranchId);
-    else params.delete("listing");
+    if (activeOrgId) params.set("academy", activeOrgId);
+    else params.delete("academy");
 
+    params.delete("listing");
     window.history.replaceState({}, "", url.toString());
   }
 
@@ -351,106 +701,6 @@
       state.locality !== "all" ||
       state.age !== "all";
     els.resetBtn.classList.toggle("is-hidden", !hasFilters);
-  }
-
-  function render() {
-    updateControls();
-    syncUrlState();
-
-    const baseMatched = state.branches.filter(matchesBaseFilters);
-
-    if (state.locality !== "all") {
-      const exactRaw = baseMatched.filter((b) => b.locality === state.locality);
-      const nearbyLocalities = state.meta.nearbyMap[state.locality] || [];
-      const nearbyRaw = baseMatched.filter((b) => nearbyLocalities.includes(b.locality));
-
-      const exactBranches = filterAndSortGroup(exactRaw);
-      const nearbyBranches = filterAndSortGroup(nearbyRaw);
-      const total = exactBranches.length + nearbyBranches.length;
-
-      els.resultsSummary.textContent =
-        total === 0
-          ? `No matching listings in ${state.locality} or nearby areas`
-          : `${exactBranches.length} in ${state.locality} · ${nearbyBranches.length} in nearby areas`;
-
-      const sections = [];
-      if (exactBranches.length > 0) {
-        sections.push(
-          renderSection(
-            `In ${state.locality}`,
-            state.age !== "all"
-              ? "Confirmed age matches shown first; unlisted ages marked for confirmation"
-              : null,
-            exactBranches
-          )
-        );
-      }
-
-      if (nearbyBranches.length > 0) {
-        sections.push(
-          renderSection(
-            `Nearby areas (${nearbyLocalities.join(", ")})`,
-            "Shown separately from exact locality matches",
-            nearbyBranches
-          )
-        );
-      }
-
-      if (sections.length === 0) {
-        renderEmptyState(
-          `No matching listings found in ${state.locality} or nearby areas (${nearbyLocalities.join(", ")}).`
-        );
-      } else {
-        els.resultsContainer.replaceChildren(...sections);
-      }
-      return;
-    }
-
-    const filtered = filterAndSortGroup(baseMatched);
-
-    if (filtered.length === 0) {
-      els.resultsSummary.textContent = "Showing 0 listings";
-      renderEmptyState("No listings match your current search or filters.");
-      return;
-    }
-
-    if (state.age !== "all") {
-      const confirmedAge = filtered.filter((b) => getAgeMatchRank(b) === 0);
-      const unlistedAge = filtered.filter((b) => getAgeMatchRank(b) === 1);
-
-      els.resultsSummary.textContent = `Showing ${filtered.length} listings (${confirmedAge.length} age-confirmed · ${unlistedAge.length} age unlisted)`;
-
-      const sections = [];
-      if (confirmedAge.length > 0) {
-        sections.push(
-          renderSection(
-            "Confirmed for selected age",
-            "Age eligibility explicitly stated on the public source",
-            confirmedAge
-          )
-        );
-      }
-      if (unlistedAge.length > 0) {
-        sections.push(
-          renderSection(
-            "Age range unlisted — confirm directly",
-            "Matching listings whose public source does not list exact child age limits",
-            unlistedAge
-          )
-        );
-      }
-      els.resultsContainer.replaceChildren(...sections);
-      return;
-    }
-
-    els.resultsSummary.textContent =
-      filtered.length === 1
-        ? "Showing 1 branch listing"
-        : `Showing ${filtered.length} branch listings across Ahmedabad`;
-
-    els.resultsContainer.replaceChildren(
-      renderSection("Ahmedabad listings", null, filtered)
-    );
   }
 
   function renderEmptyState(message) {
@@ -470,93 +720,104 @@
     els.resultsContainer.replaceChildren(box);
   }
 
-  function buildClaimRow(label, claim) {
-    const wrap = document.createElement("div");
-    wrap.className = "claim-row";
-
-    const dt = document.createElement("dt");
-    const nameSpan = document.createElement("span");
-    nameSpan.textContent = label;
-
-    const isVerified = claim?.status === "verified";
-    const badge = createChip(
-      isVerified ? "Verified" : "Unverified",
-      isVerified ? "chip-kids-confirmed" : "chip-unverified"
-    );
-    dt.append(nameSpan, badge);
-
-    const dd = document.createElement("dd");
-    const parts = [];
-    if (claim?.note) parts.push(claim.note);
-    if (claim?.source) parts.push(`Source: ${claim.source}`);
-    if (claim?.checkedAt) parts.push(`Checked ${claim.checkedAt}`);
-    dd.textContent = parts.join(" · ");
-
-    if (claim?.sourceUrl) {
-      const link = document.createElement("a");
-      link.href = claim.sourceUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.setAttribute("referrerpolicy", "no-referrer");
-      link.textContent = " (view source)";
-      dd.appendChild(link);
-    }
-
-    wrap.append(dt, dd);
-    return wrap;
-  }
-
-  function openDialog(branch) {
-    activeBranchId = branch.id;
-    els.dialogKicker.textContent = `${branch.locality} · ${branch.branchName}`;
-    els.dialogTitle.textContent = branch.orgName;
-    els.dialogAddress.textContent = branch.address;
-
-    const classItems = (branch.classes || []).map((cls) => {
-      const div = document.createElement("div");
-      div.className = "class-item";
-
-      const h4 = document.createElement("h4");
-      h4.className = "class-item-title";
-      h4.textContent = `${cls.title} (${(cls.subcategories || []).join(", ")})`;
-
-      const meta = document.createElement("p");
-      meta.className = "class-item-meta";
-      const details = [cls.summary];
-      if (cls.ageLabel) details.push(`Ages: ${cls.ageLabel}`);
-      if (cls.scheduleNote) details.push(`Schedule: ${cls.scheduleNote}`);
-      meta.textContent = details.filter(Boolean).join(" · ");
-
-      div.append(h4, meta);
-      return div;
-    });
-    els.dialogClasses.replaceChildren(...classItems);
-
-    const claims = branch.claims || {};
-    els.dialogClaims.replaceChildren(
-      buildClaimRow("Address & location", claims.existenceAndAddress),
-      buildClaimRow("Contact details", claims.contact),
-      buildClaimRow("Children's classes", claims.childrenClasses),
-      buildClaimRow("Age range", claims.ageRange)
-    );
-
-    renderContactButtons(els.dialogActions, branch, true);
-
-    if (typeof els.dialog.showModal === "function") {
-      els.dialog.showModal();
-    } else {
-      els.dialog.setAttribute("open", "");
-    }
-  }
-
-  function closeDialog() {
-    if (typeof els.dialog.close === "function" && els.dialog.open) {
-      els.dialog.close();
-    } else {
-      els.dialog.removeAttribute("open");
-    }
-    activeBranchId = null;
+  function render() {
+    updateControls();
     syncUrlState();
+
+    const { exactEntries, nearbyEntries, allEntries, nearbyLocalities } =
+      buildAcademyGroups();
+
+    if (state.locality !== "all") {
+      activeAcademyEntries = [...exactEntries, ...nearbyEntries];
+      const total = activeAcademyEntries.length;
+
+      els.resultsSummary.textContent =
+        total === 0
+          ? `No matching academies in ${state.locality} or nearby areas`
+          : `${exactEntries.length} ${exactEntries.length === 1 ? "academy" : "academies"} in ${state.locality} · ${nearbyEntries.length} in nearby areas`;
+
+      const sections = [];
+      if (exactEntries.length > 0) {
+        sections.push(
+          renderSection(
+            `In ${state.locality}`,
+            state.age !== "all"
+              ? "Confirmed age matches shown first; unlisted ages marked for confirmation"
+              : null,
+            exactEntries
+          )
+        );
+      }
+
+      if (nearbyEntries.length > 0) {
+        sections.push(
+          renderSection(
+            `Nearby areas (${nearbyLocalities.join(", ")})`,
+            "Academies with branches in nearby neighbourhoods",
+            nearbyEntries
+          )
+        );
+      }
+
+      if (sections.length === 0) {
+        renderEmptyState(
+          `No matching academies found in ${state.locality} or nearby areas (${nearbyLocalities.join(", ")}).`
+        );
+      } else {
+        els.resultsContainer.replaceChildren(...sections);
+      }
+      return;
+    }
+
+    activeAcademyEntries = allEntries;
+
+    if (allEntries.length === 0) {
+      els.resultsSummary.textContent = "Showing 0 academies";
+      renderEmptyState("No academies match your current search or filters.");
+      return;
+    }
+
+    if (state.age !== "all") {
+      const confirmedAge = allEntries.filter((e) => e.ageRank === 0);
+      const unlistedAge = allEntries.filter((e) => e.ageRank === 1);
+
+      els.resultsSummary.textContent = `Showing ${allEntries.length} academies (${confirmedAge.length} age-confirmed · ${unlistedAge.length} age unlisted)`;
+
+      const sections = [];
+      if (confirmedAge.length > 0) {
+        sections.push(
+          renderSection(
+            "Confirmed for selected age",
+            "Age eligibility explicitly stated on the official public source",
+            confirmedAge
+          )
+        );
+      }
+      if (unlistedAge.length > 0) {
+        sections.push(
+          renderSection(
+            "Age range unlisted — confirm directly",
+            "Matching academies whose public source does not list child age cutoffs",
+            unlistedAge
+          )
+        );
+      }
+      els.resultsContainer.replaceChildren(...sections);
+      return;
+    }
+
+    const totalBranches = allEntries.reduce(
+      (sum, e) => sum + e.primaryBranches.length,
+      0
+    );
+    els.resultsSummary.textContent =
+      allEntries.length === 1
+        ? `Showing 1 academy (${totalBranches} ${totalBranches === 1 ? "location" : "locations"})`
+        : `Showing ${allEntries.length} academies (${totalBranches} locations across Ahmedabad)`;
+
+    els.resultsContainer.replaceChildren(
+      renderSection("Ahmedabad academies", null, allEntries)
+    );
   }
 
   function resetFilters() {
@@ -653,12 +914,24 @@
     els.dialogClose.addEventListener("click", closeDialog);
 
     els.dialog.addEventListener("close", () => {
-      activeBranchId = null;
+      activeOrgId = null;
       syncUrlState();
     });
 
     els.dialog.addEventListener("click", (event) => {
       if (event.target === els.dialog) closeDialog();
+    });
+
+    els.dialogCopyLink.addEventListener("click", async () => {
+      if (!activeOrgId) return;
+      const shareUrl = new URL(window.location.href);
+      shareUrl.searchParams.set("academy", activeOrgId);
+      try {
+        await navigator.clipboard.writeText(shareUrl.toString());
+        els.dialogCopyLink.textContent = "Link copied";
+      } catch {
+        els.dialogCopyLink.textContent = "Copy unavailable";
+      }
     });
   }
 
@@ -671,25 +944,54 @@
       const data = await response.json();
 
       state.meta = data.meta;
-      state.branches = normalizeBranches(data);
+      state.organizations = normalizeOrganizations(data);
       populateFilterControls();
       applyInitialUrlParams();
 
-      const requestedListing = new URLSearchParams(window.location.search).get("listing");
-      const matchedListing = requestedListing
-        ? state.branches.find((b) => b.id === requestedListing)
-        : null;
-      if (matchedListing) {
-        activeBranchId = matchedListing.id;
+      const params = new URLSearchParams(window.location.search);
+      const requestedAcademy = params.get("academy");
+      const requestedBranch = params.get("listing");
+
+      let initialEntry = null;
+      let highlightBranchId = null;
+
+      if (requestedAcademy) {
+        activeOrgId = requestedAcademy;
+      } else if (requestedBranch) {
+        const owner = state.organizations.find((o) =>
+          o.branches.some((b) => b.id === requestedBranch)
+        );
+        if (owner) {
+          activeOrgId = owner.id;
+          highlightBranchId = requestedBranch;
+        }
       }
 
       render();
 
-      if (matchedListing) {
-        openDialog(matchedListing);
+      if (activeOrgId) {
+        initialEntry = activeAcademyEntries.find((e) => e.org.id === activeOrgId);
+        if (!initialEntry) {
+          const fallbackOrg = state.organizations.find((o) => o.id === activeOrgId);
+          if (fallbackOrg) {
+            initialEntry = summarizeAcademyEntry(
+              fallbackOrg,
+              fallbackOrg.branches,
+              [],
+              [],
+              "all"
+            );
+          }
+        }
+        if (initialEntry) {
+          openDialog(initialEntry, highlightBranchId);
+        } else {
+          activeOrgId = null;
+          syncUrlState();
+        }
       }
     } catch (err) {
-      els.resultsSummary.textContent = "Unable to load listings";
+      els.resultsSummary.textContent = "Unable to load academies";
       const box = document.createElement("div");
       box.className = "status-box";
       box.textContent =

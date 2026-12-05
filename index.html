@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Tinkerverse helps parents in Ahmedabad discover extracurricular classes and coaching for children across Satellite, Vastrapur, Bodakdev, Prahlad Nagar, Thaltej, Bopal, South Bopal, and Gota.">
+  <meta name="description" content="Discover classes and activities for your child in Ahmedabad across Satellite, Vastrapur, Bodakdev, Prahlad Nagar, Thaltej, Bopal, South Bopal, and Gota.">
   <meta name="referrer" content="no-referrer">
-  <title>Tinkerverse Ahmedabad — Kids' Classes &amp; Coaching Directory</title>
+  <title>Tinkerverse Ahmedabad — Discover Kids' Classes &amp; Activities</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -15,19 +15,20 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <div>
           <div class="brand-row">
-            <h1 class="brand-title">Tinkerverse</h1>
+            <span class="brand-name">Tinkerverse</span>
             <span class="city-badge">Ahmedabad</span>
           </div>
-          <p class="brand-tagline">Discover dance, music, sports, art, martial arts, and skill classes near you.</p>
+          <h1 class="hero-title">Discover classes and activities for your child in Ahmedabad.</h1>
+          <p class="brand-tagline">Browse local academies by activity, neighbourhood, and age — then contact them directly.</p>
         </div>
       </div>
     </div>
   </header>
 
   <main class="container main-content">
-    <section class="search-panel" aria-label="Search and filter classes">
+    <section class="search-panel" aria-label="Search and filter academies">
       <div class="search-box-wrap">
-        <label class="visually-hidden" for="search-input">Search activity, class, or locality</label>
+        <label class="visually-hidden" for="search-input">Search activity, academy, or locality</label>
         <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -36,7 +37,7 @@
           id="search-input"
           class="search-input"
           type="search"
-          placeholder="Search activity, academy, or area (e.g. keyboard, Bopal, karate, chess)"
+          placeholder="Search class, academy, or area (e.g. keyboard, cricket, Bopal, karate)"
           autocomplete="off"
         >
       </div>
@@ -60,29 +61,26 @@
       <div class="category-row" id="category-filters" role="group" aria-label="Browse by category"></div>
 
       <div class="results-bar">
-        <p class="results-summary" id="results-summary" aria-live="polite">Loading Ahmedabad listings…</p>
+        <p class="results-summary" id="results-summary" aria-live="polite">Loading Ahmedabad academies…</p>
         <button type="button" class="btn-link is-hidden" id="reset-btn">Clear filters</button>
       </div>
     </section>
 
-    <section id="results-container" aria-label="Class listings"></section>
+    <section id="results-container" aria-label="Academy listings"></section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>Discovery directory only — no bookings, payments, or accounts. Contact academies directly to confirm current batch timings and seats.</p>
-      <p class="footer-note">Listings distinguish verified facts from unverified public info. No cookies or tracking used.</p>
+      <p>Discovery directory only — no bookings, payments, or accounts. Contact academies directly to confirm timings and seats.</p>
+      <p class="footer-note">Verified details and unverified public info are clearly separated. No cookies or tracking used.</p>
     </div>
   </footer>
 
   <dialog class="detail-dialog" id="detail-dialog" aria-labelledby="dialog-title">
     <div class="dialog-panel">
-      <div class="dialog-header">
-        <div>
-          <p class="dialog-kicker" id="dialog-kicker"></p>
-          <h2 class="dialog-title" id="dialog-title"></h2>
-        </div>
-        <button type="button" class="dialog-close" id="dialog-close" aria-label="Close listing details">
+      <div class="dialog-media">
+        <img id="dialog-image" src="" alt="">
+        <button type="button" class="dialog-close" id="dialog-close" aria-label="Close academy details">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -91,20 +89,34 @@
       </div>
 
       <div class="dialog-body">
-        <p class="dialog-address" id="dialog-address"></p>
+        <div class="dialog-top-meta">
+          <span class="chip chip-cat" id="dialog-category"></span>
+          <span class="dialog-image-note" id="dialog-image-note"></span>
+        </div>
 
-        <div class="dialog-section">
-          <h3>Classes at this branch</h3>
-          <div class="dialog-classes" id="dialog-classes"></div>
+        <div class="dialog-title-row">
+          <h2 class="dialog-title" id="dialog-title"></h2>
+          <a class="btn btn-secondary is-hidden" id="dialog-org-website" href="#" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Official website ↗</a>
         </div>
 
         <div class="dialog-section">
-          <h3>Verification by fact</h3>
-          <p class="verification-hint">Each fact below is tracked separately. One verified detail does not verify the whole listing.</p>
-          <dl class="claims-list" id="dialog-claims"></dl>
+          <h3>Classes offered</h3>
+          <div class="dialog-subcat-pills" id="dialog-subcategories"></div>
         </div>
 
-        <div class="dialog-actions" id="dialog-actions"></div>
+        <div class="dialog-section">
+          <h3 id="dialog-branches-heading">Locations</h3>
+          <div class="branches-list" id="dialog-branches"></div>
+        </div>
+
+        <details class="other-branches is-hidden" id="dialog-other-branches-wrap">
+          <summary id="dialog-other-branches-summary">Other branches of this academy</summary>
+          <div class="branches-list" id="dialog-other-branches"></div>
+        </details>
+
+        <div class="dialog-footer">
+          <button type="button" class="btn btn-secondary" id="dialog-copy-link">Copy academy link</button>
+        </div>
       </div>
     </div>
   </dialog>
