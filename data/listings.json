@@ -1,0 +1,1355 @@
+{
+  "meta": {
+    "city": "Ahmedabad",
+    "state": "Gujarat",
+    "lastUpdated": "2026-12-05",
+    "localities": [
+      "Satellite",
+      "Vastrapur",
+      "Bodakdev",
+      "Prahlad Nagar",
+      "Thaltej",
+      "Bopal",
+      "South Bopal",
+      "Gota"
+    ],
+    "nearbyMap": {
+      "Satellite": ["Prahlad Nagar", "Vastrapur", "Bodakdev"],
+      "Vastrapur": ["Satellite", "Bodakdev", "Thaltej"],
+      "Bodakdev": ["Vastrapur", "Satellite", "Prahlad Nagar", "Thaltej"],
+      "Prahlad Nagar": ["Satellite", "Bodakdev", "South Bopal"],
+      "Thaltej": ["Bodakdev", "Vastrapur", "Gota", "Bopal"],
+      "Bopal": ["South Bopal", "Thaltej"],
+      "South Bopal": ["Bopal", "Prahlad Nagar"],
+      "Gota": ["Thaltej"]
+    },
+    "categories": [
+      { "id": "dance", "label": "Dance" },
+      { "id": "music", "label": "Music" },
+      { "id": "sports", "label": "Sports" },
+      { "id": "art-craft", "label": "Art & Craft" },
+      { "id": "martial-arts", "label": "Martial Arts" },
+      { "id": "skills-learning", "label": "Skills & Learning" }
+    ],
+    "ageGroups": [
+      { "id": "3-5", "label": "3–5 yrs" },
+      { "id": "6-9", "label": "6–9 yrs" },
+      { "id": "10-13", "label": "10–13 yrs" },
+      { "id": "14+", "label": "14+ yrs" }
+    ]
+  },
+  "organizations": [
+    {
+      "id": "khandekars-music",
+      "name": "Khandekars Music",
+      "website": "https://khandekarsmusic.com/",
+      "branches": [
+        {
+          "id": "khandekars-music-satellite",
+          "branchName": "Satellite Branch",
+          "locality": "Satellite",
+          "address": "215, Sahajanand Palace, Nr. Anandnagar Cross Roads, Satellite, Ahmedabad-15",
+          "mapsQuery": "Khandekars Music, Sahajanand Palace, Anandnagar Cross Roads, Satellite, Ahmedabad",
+          "contact": {
+            "phone": "+919825412553",
+            "whatsapp": null,
+            "website": "https://khandekarsmusic.com/contact/",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Music Coaching",
+              "category": "music",
+              "subcategories": ["Keyboard", "Piano", "Guitar", "Vocals"],
+              "summary": "Instrumental coaching (keyboard, guitar, piano) and western/contemporary vocals.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://khandekarsmusic.com/contact/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://khandekarsmusic.com/contact/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "unverified",
+              "source": "Official website",
+              "sourceUrl": "https://khandekarsmusic.com/services/",
+              "checkedAt": "2026-12-05",
+              "note": "Official services page does not specify separate children's batches — confirm directly"
+            },
+            "ageRange": {
+              "status": "unverified",
+              "note": "Age eligibility is not listed on the official website"
+            }
+          },
+          "status": "active"
+        },
+        {
+          "id": "khandekars-music-vastrapur",
+          "branchName": "Vastrapur Branch",
+          "locality": "Vastrapur",
+          "address": "51, Nalanda Complex, Nr. Mansi Cross Roads, Vastrapur, Ahmedabad-15",
+          "mapsQuery": "Khandekars Music, Nalanda Complex, Mansi Cross Roads, Vastrapur, Ahmedabad",
+          "contact": {
+            "phone": "+919825412553",
+            "whatsapp": null,
+            "website": "https://khandekarsmusic.com/contact/",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Music Coaching",
+              "category": "music",
+              "subcategories": ["Keyboard", "Piano", "Guitar", "Vocals"],
+              "summary": "Instrumental coaching (keyboard, guitar, piano) and western/contemporary vocals.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://khandekarsmusic.com/contact/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://khandekarsmusic.com/contact/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "unverified",
+              "source": "Official website",
+              "sourceUrl": "https://khandekarsmusic.com/services/",
+              "checkedAt": "2026-12-05",
+              "note": "Official services page does not specify separate children's batches — confirm directly"
+            },
+            "ageRange": {
+              "status": "unverified",
+              "note": "Age eligibility is not listed on the official website"
+            }
+          },
+          "status": "active"
+        },
+        {
+          "id": "khandekars-music-south-bopal",
+          "branchName": "South Bopal Branch",
+          "locality": "South Bopal",
+          "address": "A-326, City Celebration Center, Basant Bahar Road, South Bopal, Ahmedabad-58",
+          "mapsQuery": "Khandekars Music, City Celebration Center, South Bopal, Ahmedabad",
+          "contact": {
+            "phone": "+919825412553",
+            "whatsapp": null,
+            "website": "https://khandekarsmusic.com/contact/",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Music Coaching",
+              "category": "music",
+              "subcategories": ["Keyboard", "Piano", "Guitar", "Vocals"],
+              "summary": "Instrumental coaching (keyboard, guitar, piano) and western/contemporary vocals.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://khandekarsmusic.com/contact/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://khandekarsmusic.com/contact/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "unverified",
+              "source": "Official website",
+              "sourceUrl": "https://khandekarsmusic.com/services/",
+              "checkedAt": "2026-12-05",
+              "note": "Official services page does not specify separate children's batches — confirm directly"
+            },
+            "ageRange": {
+              "status": "unverified",
+              "note": "Age eligibility is not listed on the official website"
+            }
+          },
+          "status": "active"
+        },
+        {
+          "id": "khandekars-music-bopal",
+          "branchName": "Bopal-Ghuma (Studio Anahat)",
+          "locality": "Bopal",
+          "address": "48, Shyam Sharan-1, Lane Opp. HDFC Bank, Bopal-Ghuma, Ahmedabad-58",
+          "mapsQuery": "Studio Anahat Khandekars Music, Shyam Sharan-1, Bopal-Ghuma, Ahmedabad",
+          "contact": {
+            "phone": "+919825412553",
+            "whatsapp": null,
+            "website": "https://khandekarsmusic.com/contact/",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Music Coaching",
+              "category": "music",
+              "subcategories": ["Keyboard", "Piano", "Guitar", "Vocals"],
+              "summary": "Instrumental coaching (keyboard, guitar, piano) and western/contemporary vocals.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://khandekarsmusic.com/contact/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://khandekarsmusic.com/contact/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "unverified",
+              "source": "Official website",
+              "sourceUrl": "https://khandekarsmusic.com/services/",
+              "checkedAt": "2026-12-05",
+              "note": "Official services page does not specify separate children's batches — confirm directly"
+            },
+            "ageRange": {
+              "status": "unverified",
+              "note": "Age eligibility is not listed on the official website"
+            }
+          },
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "id": "afc-dance-academy",
+      "name": "AFC Dance Academy (Artist Feature Company)",
+      "website": "https://afcdancecompany.in/",
+      "branches": [
+        {
+          "id": "afc-dance-vastrapur",
+          "branchName": "Vastrapur Branch",
+          "locality": "Vastrapur",
+          "address": "4th Floor, 407, Maurya Atria, Nyay Marg, Premanjali Society, Judges Bunglow Rd, Ahmedabad 380054",
+          "mapsQuery": "AFC Dance Academy, Maurya Atria, Judges Bunglow Rd, Vastrapur, Ahmedabad",
+          "contact": {
+            "phone": "+919586863002",
+            "whatsapp": "https://wa.me/919586863002",
+            "website": "https://afcdancecompany.in/contact-us/",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Dance Classes",
+              "category": "dance",
+              "subcategories": ["Hip-Hop", "Bollywood", "Kathak", "Folk Dance", "Popping", "Breaking", "Waacking"],
+              "summary": "Structured beginner to advanced training across street, Bollywood, folk, and classical styles.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "scheduleNote": "Studio open Mon–Sat, 10:00 am – 9:00 pm"
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://afcdancecompany.in/contact-us/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://afcdancecompany.in/contact-us/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "unverified",
+              "source": "Official website",
+              "sourceUrl": "https://afcdancecompany.in/our-services/",
+              "checkedAt": "2026-12-05",
+              "note": "Website does not specify separate kids' batches — confirm directly"
+            },
+            "ageRange": {
+              "status": "unverified",
+              "note": "Age eligibility not listed on official website"
+            }
+          },
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "id": "manch-dance-studio",
+      "name": "Manch Dance Studio",
+      "website": "https://manchforeverybody.com/",
+      "branches": [
+        {
+          "id": "manch-dance-prahlad-nagar",
+          "branchName": "Prahlad Nagar Studio",
+          "locality": "Prahlad Nagar",
+          "address": "108 Aashirwad Paras, 1st Floor, Corporate Road, Prahlad Nagar, Ahmedabad 380015",
+          "mapsQuery": "Manch Dance Studio, Aashirwad Paras, Corporate Road, Prahlad Nagar, Ahmedabad",
+          "contact": {
+            "phone": "+919712977034",
+            "whatsapp": "https://wa.me/message/YSDGR7D5IJKYL1",
+            "website": "https://manchforeverybody.com/",
+            "mapsUrl": "https://maps.app.goo.gl/ysFABfLE3KQwTFdS7?g_st=iw"
+          },
+          "classes": [
+            {
+              "title": "Kids Dance Program & Studio Styles",
+              "category": "dance",
+              "subcategories": ["Kids Movement Foundation", "Bollywood", "Latin & Ballroom"],
+              "summary": "Structured kids movement foundation program focusing on musicality, coordination, and rhythm.",
+              "ageGroups": ["3-5", "6-9", "10-13", "14+"],
+              "ageLabel": "Ages 3–14 (Kids Dance Program)",
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://manchforeverybody.com/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://manchforeverybody.com/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://manchforeverybody.com/",
+              "checkedAt": "2026-12-05",
+              "note": "Lists dedicated Kids Dance Program"
+            },
+            "ageRange": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://manchforeverybody.com/",
+              "checkedAt": "2026-12-05",
+              "note": "Official website states Kids Dance Program is designed for ages 3 to 14"
+            }
+          },
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "id": "karate-do-gojukai-gujarat",
+      "name": "Karate-Do Gojukai India Gujarat (KGI)",
+      "website": "https://ahmedabadkarate.com/",
+      "branches": [
+        {
+          "id": "kgi-shyamal-satellite",
+          "branchName": "Shyamal / Satellite Dojo",
+          "locality": "Satellite",
+          "address": "Meghdeep Primary School, Jivraj Park Bridge Corner, Near Shyamal Cross Roads, Ahmedabad",
+          "mapsQuery": "Meghdeep Primary School, Jivraj Park, Ahmedabad",
+          "contact": {
+            "phone": "+919687522200",
+            "whatsapp": "https://wa.me/919687522200",
+            "website": "https://ahmedabadkarate.com/shyamal-jivrajpark-satellite/",
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&destination=Meghdeep+Primary+School%2C+Jivraj+Park%2C+Ahmedabad"
+          },
+          "classes": [
+            {
+              "title": "Goju-Ryu Children's Karate",
+              "category": "martial-arts",
+              "subcategories": ["Goju-Ryu Karate", "Self-Defense"],
+              "summary": "Traditional Goju-Ryu karate training with dedicated children's karate classes.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "scheduleNote": "Tue, Thu, Sat · 6:45 – 8:00 pm (call before visiting)"
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://ahmedabadkarate.com/shyamal-jivrajpark-satellite/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://ahmedabadkarate.com/contact/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://ahmedabadkarate.com/",
+              "checkedAt": "2026-12-05",
+              "note": "Official site lists Children's karate program"
+            },
+            "ageRange": {
+              "status": "unverified",
+              "note": "Minimum/maximum child age bounds not stated on official site"
+            }
+          },
+          "status": "active"
+        },
+        {
+          "id": "kgi-south-bopal",
+          "branchName": "South Bopal Dojo",
+          "locality": "South Bopal",
+          "address": "Aarohi Galleria A, 27 & 28, Arohi Crest Road, South Bopal, Bopal, Ahmedabad 380057",
+          "mapsQuery": "Aarohi Galleria, South Bopal, Ahmedabad",
+          "contact": {
+            "phone": "+919687522200",
+            "whatsapp": "https://wa.me/919687522200",
+            "website": "https://ahmedabadkarate.com/bopal-ghuma-south-bopal-shela/",
+            "mapsUrl": "https://www.google.com/maps/place/Prashant%27s+Fitness+Studio+-+Southbopal+Branch/@23.0182303,72.4689342,17z"
+          },
+          "classes": [
+            {
+              "title": "Goju-Ryu Children's Karate",
+              "category": "martial-arts",
+              "subcategories": ["Goju-Ryu Karate", "Self-Defense"],
+              "summary": "Traditional Goju-Ryu karate training with dedicated children's karate classes.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "scheduleNote": "Mon, Wed, Fri · 5:30–6:45 pm & 6:45–8:00 pm"
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://ahmedabadkarate.com/bopal-ghuma-south-bopal-shela/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://ahmedabadkarate.com/contact/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://ahmedabadkarate.com/",
+              "checkedAt": "2026-12-05",
+              "note": "Official site lists Children's karate program"
+            },
+            "ageRange": {
+              "status": "unverified",
+              "note": "Minimum/maximum child age bounds not stated on official site"
+            }
+          },
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "id": "ahmedabad-sports-academy",
+      "name": "Ahmedabad Sports Academy (ASA)",
+      "website": "https://ahmedabadsportsacademy.com/",
+      "branches": [
+        {
+          "id": "asa-bopal-shela",
+          "branchName": "Bopal / Shela Center (Shanti Asiatic School)",
+          "locality": "Bopal",
+          "address": "Shanti Asiatic School, Off SP Ring Road, Behind Applewoods Township, Shela, Bopal, Ahmedabad",
+          "mapsQuery": "Shanti Asiatic School, Shela, Bopal, Ahmedabad",
+          "contact": {
+            "phone": "+919737479737",
+            "whatsapp": null,
+            "website": "https://ahmedabadsportsacademy.com/coaching-centers/",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Kids Fitness & Multi-Sport Coaching",
+              "category": "sports",
+              "subcategories": ["Cricket", "Football", "Skating", "Basketball", "Badminton", "Table Tennis", "Gymnastics", "Kids Fitness"],
+              "summary": "Multi-sport academy and toddlers/kids fitness coaching at Shanti Asiatic School campus.",
+              "ageGroups": ["3-5"],
+              "ageLabel": "Ages 2.5–6 (Kids Fitness); other sports confirm directly",
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://ahmedabadsportsacademy.com/coaching-centers/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://ahmedabadsportsacademy.com/coaching-centers/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://ahmedabadsportsacademy.com/coaching-centers/",
+              "checkedAt": "2026-12-05",
+              "note": "Lists Kids Fitness (2.5 To 6 Years) at this center"
+            },
+            "ageRange": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://ahmedabadsportsacademy.com/coaching-centers/",
+              "checkedAt": "2026-12-05",
+              "note": "2.5 to 6 years confirmed for Kids Fitness; confirm age brackets for Cricket/Football/Skating directly"
+            }
+          },
+          "status": "active"
+        },
+        {
+          "id": "asa-satellite",
+          "branchName": "Satellite Center",
+          "locality": "Satellite",
+          "address": "Aangan Banquet, 2nd Floor, Satellite, Opposite Nandanvan 4, Jodhpur Village, Ahmedabad",
+          "mapsQuery": "Aangan Banquet, Jodhpur Village, Satellite, Ahmedabad",
+          "contact": {
+            "phone": "+919737479737",
+            "whatsapp": null,
+            "website": "https://ahmedabadsportsacademy.com/coaching-centers/",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Table Tennis Coaching",
+              "category": "sports",
+              "subcategories": ["Table Tennis"],
+              "summary": "Structured table tennis coaching center in Satellite.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://ahmedabadsportsacademy.com/coaching-centers/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://ahmedabadsportsacademy.com/coaching-centers/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "unverified",
+              "note": "Center page lists Table Tennis without specific age/kids batch note"
+            },
+            "ageRange": {
+              "status": "unverified",
+              "note": "Age eligibility not specified for this center"
+            }
+          },
+          "status": "active"
+        },
+        {
+          "id": "asa-bodakdev-sbr",
+          "branchName": "Sindhu Bhavan Road (Shashikunj Academy)",
+          "locality": "Bodakdev",
+          "address": "No. 5, Arista Eight Corporate House / Shashikunj, Next to Ramji Nivas Bunglow, Sindhu Bhavan Road, Ahmedabad 380054",
+          "mapsQuery": "Shashikunj, Sindhu Bhavan Road, Bodakdev, Ahmedabad",
+          "contact": {
+            "phone": "+919737479737",
+            "whatsapp": null,
+            "website": "https://ahmedabadsportsacademy.com/coaching-centers/",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Table Tennis Coaching",
+              "category": "sports",
+              "subcategories": ["Table Tennis"],
+              "summary": "Table tennis coaching center off Sindhu Bhavan Road.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://ahmedabadsportsacademy.com/contact-us/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://ahmedabadsportsacademy.com/contact-us/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "unverified",
+              "note": "Center page lists Table Tennis without specific kids batch schedule"
+            },
+            "ageRange": {
+              "status": "unverified",
+              "note": "Age eligibility not specified for this center"
+            }
+          },
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "id": "neon-sports-academy",
+      "name": "Neon Sports Academy",
+      "website": "https://neonsportsacademy.com/",
+      "branches": [
+        {
+          "id": "neon-sports-thaltej",
+          "branchName": "Thaltej Center",
+          "locality": "Thaltej",
+          "address": "11, Murlidhar Party Plot Rd, Thaltej, Ahmedabad, Gujarat 380059",
+          "mapsQuery": "Neon Sports Academy, Murlidhar Party Plot Rd, Thaltej, Ahmedabad",
+          "contact": {
+            "phone": "+919737888808",
+            "whatsapp": null,
+            "website": "https://neonsportsacademy.com/index.php/aboutneon/",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Tennis, Cricket, Football & Badminton",
+              "category": "sports",
+              "subcategories": ["Tennis", "Cricket", "Football", "Badminton"],
+              "summary": "Beginner to advanced sports coaching programs across court and field sports.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "scheduleNote": "Mon–Sat · 6:00 am – 10:00 pm"
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://neonsportsacademy.com/index.php/aboutneon/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://neonsportsacademy.com/index.php/aboutneon/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "unverified",
+              "source": "Official website",
+              "sourceUrl": "https://neonsportsacademy.com/index.php/aboutneon/",
+              "checkedAt": "2026-12-05",
+              "note": "States 'all ages and skill levels' — confirm dedicated children's batch timings directly"
+            },
+            "ageRange": {
+              "status": "unverified",
+              "note": "Minimum age for beginner programs not specified"
+            }
+          },
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "id": "dhyan-chess-academy",
+      "name": "Dhyan Chess Academy",
+      "website": "https://www.dhyanchessacademy.com/",
+      "branches": [
+        {
+          "id": "dhyan-chess-bodakdev",
+          "branchName": "Bodakdev Center",
+          "locality": "Bodakdev",
+          "address": "304 & 305, Devashish Business Park, Above Mocha Cafe, Bodakdev, Ahmedabad 380015",
+          "mapsQuery": "Dhyan Chess Academy, Devashish Business Park, Bodakdev, Ahmedabad",
+          "contact": {
+            "phone": "+919023805272",
+            "whatsapp": null,
+            "website": "https://www.dhyanchessacademy.com/contact-us.html",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Children's Chess Coaching",
+              "category": "sports",
+              "subcategories": ["Chess"],
+              "summary": "Offline and online chess coaching led by Woman International Master Dhyani Dave.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://www.dhyanchessacademy.com/contact-us.html",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://www.dhyanchessacademy.com/contact-us.html",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://www.dhyanchessacademy.com/contact-us.html",
+              "checkedAt": "2026-12-05",
+              "note": "Official site states training children in chess"
+            },
+            "ageRange": {
+              "status": "unverified",
+              "note": "Starting age requirement not stated on contact page"
+            }
+          },
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "id": "rathore-drawing",
+      "name": "Rathore Drawing Institute (BRDS)",
+      "website": "https://rathoredrawing.com/",
+      "branches": [
+        {
+          "id": "rathore-drawing-satellite",
+          "branchName": "Satellite Center",
+          "locality": "Satellite",
+          "address": "201–204, 208–209, 1st Floor, Om Tower, Next to Star Bazaar BRTS Stop, Satellite, Ahmedabad 380015",
+          "mapsQuery": "Rathore Drawing, Om Tower, Star Bazaar, Satellite, Ahmedabad",
+          "contact": {
+            "phone": "+919825057598",
+            "whatsapp": null,
+            "website": "https://rathoredrawing.com/contact-us/",
+            "mapsUrl": "https://maps.app.goo.gl/cs2jLjA3faNnGyeC6"
+          },
+          "classes": [
+            {
+              "title": "Kids Drawing, Art & Craft Courses",
+              "category": "art-craft",
+              "subcategories": ["Drawing", "Painting", "Craft", "Elementary & Intermediate Exam"],
+              "summary": "Pre-basic, basic, and advanced drawing, painting, craft, and drawing-exam courses for kids.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://rathoredrawing.com/contact-us/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://rathoredrawing.com/contact-us/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://rathoredrawing.com/brds-kids-activities/",
+              "checkedAt": "2026-12-05",
+              "note": "Lists Pre Basic Course Drawing and Art Classes for Kids"
+            },
+            "ageRange": {
+              "status": "unverified",
+              "note": "Specific age cutoffs not stated on the directory/contact pages"
+            }
+          },
+          "status": "active"
+        },
+        {
+          "id": "rathore-drawing-bopal",
+          "branchName": "Bopal Center",
+          "locality": "Bopal",
+          "address": "24–26, 4th Floor, Amrapali Axiom, Above Dominos, S.P. Ring Road, Nr. Bopal Cross Road BRTS, Bopal, Ahmedabad 380058",
+          "mapsQuery": "Rathore Drawing, Amrapali Axiom, Bopal Cross Road, Ahmedabad",
+          "contact": {
+            "phone": "+919825057598",
+            "whatsapp": null,
+            "website": "https://rathoredrawing.com/contact-us/",
+            "mapsUrl": "https://maps.app.goo.gl/rVG9WES8oAySTkgz5"
+          },
+          "classes": [
+            {
+              "title": "Kids Drawing, Art & Craft Courses",
+              "category": "art-craft",
+              "subcategories": ["Drawing", "Painting", "Craft", "Elementary & Intermediate Exam"],
+              "summary": "Pre-basic, basic, and advanced drawing, painting, craft, and drawing-exam courses for kids.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://rathoredrawing.com/contact-us/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://rathoredrawing.com/contact-us/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://rathoredrawing.com/brds-kids-activities/",
+              "checkedAt": "2026-12-05",
+              "note": "Lists Pre Basic Course Drawing and Art Classes for Kids"
+            },
+            "ageRange": {
+              "status": "unverified",
+              "note": "Specific age cutoffs not stated on the directory/contact pages"
+            }
+          },
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "id": "sky-blue-art-activities",
+      "name": "Sky Blue Art Activities",
+      "website": "https://www.skyblueartactivities.com/",
+      "branches": [
+        {
+          "id": "skyblue-art-satellite",
+          "branchName": "Satellite Center",
+          "locality": "Satellite",
+          "address": "110, Abhishree Complex, Opp. Star Bazaar, Satellite, Ahmedabad 380015",
+          "mapsQuery": "Sky Blue Art Activities, Abhishree Complex, Satellite, Ahmedabad",
+          "contact": {
+            "phone": "+919726868024",
+            "whatsapp": null,
+            "website": "https://www.skyblueartactivities.com/contactus/",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Creative Art, Craft & Drawing",
+              "category": "art-craft",
+              "subcategories": ["Drawing & Painting", "Craft", "Calligraphy", "Clay Work", "Elementary & Intermediate Exam"],
+              "summary": "Drawing, painting, clay work, calligraphy, and craft classes for children.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://www.skyblueartactivities.com/contactus/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://www.skyblueartactivities.com/contactus/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://www.skyblueartactivities.com/",
+              "checkedAt": "2026-12-05",
+              "note": "Website describes art and craft programs for children"
+            },
+            "ageRange": {
+              "status": "unverified",
+              "note": "Specific children's age range not clearly listed on website"
+            }
+          },
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "id": "young-techies-lab",
+      "name": "Young Techies Lab",
+      "website": "https://youngtechieslab.com/",
+      "branches": [
+        {
+          "id": "young-techies-satellite",
+          "branchName": "Satellite Lab",
+          "locality": "Satellite",
+          "address": "FF-102, The Verity, Opp. Star Bazaar, Satellite Road, Satellite, Ahmedabad 380015",
+          "mapsQuery": "Young Techies Lab, The Verity, Satellite Road, Ahmedabad",
+          "contact": {
+            "phone": "+919016118961",
+            "whatsapp": "https://api.whatsapp.com/send?phone=919016118961",
+            "website": "https://youngtechieslab.com/",
+            "mapsUrl": "https://maps.app.goo.gl/Rws3H8jLQnDy2eWeA"
+          },
+          "classes": [
+            {
+              "title": "Robotics, Coding, AI & STEM",
+              "category": "skills-learning",
+              "subcategories": ["Robotics", "Coding", "AI", "STEM"],
+              "summary": "Hands-on robotics, block and Python coding, AI, and STEM project classes for children.",
+              "ageGroups": [],
+              "ageLabel": null,
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://youngtechieslab.com/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://youngtechieslab.com/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://youngtechieslab.com/",
+              "checkedAt": "2026-12-05",
+              "note": "Official site describes programs for children (Robotics, Coding, STEM)"
+            },
+            "ageRange": {
+              "status": "unverified",
+              "note": "Exact age brackets per course not listed on homepage"
+            }
+          },
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "id": "robotrix-india",
+      "name": "Robotrix India",
+      "website": "https://robotrix.in/",
+      "branches": [
+        {
+          "id": "robotrix-south-bopal",
+          "branchName": "South Bopal Branch",
+          "locality": "South Bopal",
+          "address": "C403, Celebration City Center, Opp. Chitvan Bunglow, S Bopal Main Rd, South Bopal, Ahmedabad 380058",
+          "mapsQuery": "Robotrix India, Celebration City Center, South Bopal, Ahmedabad",
+          "contact": {
+            "phone": "+919429757525",
+            "whatsapp": "https://api.whatsapp.com/send?phone=919429757525",
+            "website": "https://robotrix.in/contact",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Coding with Robotics (STEM)",
+              "category": "skills-learning",
+              "subcategories": ["Robotics", "Coding", "STEM"],
+              "summary": "Practical robotics, sensors, and text-based coding classes (C, Python, Java) for school students.",
+              "ageGroups": ["6-9", "10-13", "14+"],
+              "ageLabel": "Ages 8+ (stated as 8 to 80 years)",
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://robotrix.in/contact",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://robotrix.in/contact",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://robotrix.in/",
+              "checkedAt": "2026-12-05",
+              "note": "Official site lists Courses for Kids and school students"
+            },
+            "ageRange": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://robotrix.in/",
+              "checkedAt": "2026-12-05",
+              "note": "Official site states Age 8 years and above"
+            }
+          },
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "id": "moxobot-education",
+      "name": "Moxobot Education",
+      "website": "https://www.moxobot.com/",
+      "branches": [
+        {
+          "id": "moxobot-bodakdev",
+          "branchName": "Bodakdev Center",
+          "locality": "Bodakdev",
+          "address": "601–602 Orbit, Rajpath Club Rd, Bodakdev, Ahmedabad, Gujarat 380054",
+          "mapsQuery": "Moxobot Education, Orbit, Rajpath Club Rd, Bodakdev, Ahmedabad",
+          "contact": {
+            "phone": "+918160768639",
+            "whatsapp": "https://wa.me/918160768639",
+            "website": "https://www.moxobot.com/",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Robotics, Coding, STEM & AI",
+              "category": "skills-learning",
+              "subcategories": ["Robotics", "Coding", "STEM", "AI"],
+              "summary": "Age-graded modular robotics, coding, STEM, and AI programmes.",
+              "ageGroups": ["3-5", "6-9", "10-13", "14+"],
+              "ageLabel": "Ages 3–16",
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://www.moxobot.com/",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://www.moxobot.com/",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://www.moxobot.com/",
+              "checkedAt": "2026-12-05",
+              "note": "Dedicated children's STEM & robotics programmes"
+            },
+            "ageRange": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://www.moxobot.com/",
+              "checkedAt": "2026-12-05",
+              "note": "Lists Adapter (3–4), Ranker (5–6), High-Ranker (7–9), Ace (10–12), King (13–16)"
+            }
+          },
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "id": "aloha-gujarat",
+      "name": "ALOHA Gujarat",
+      "website": "https://alohagujarat.com/",
+      "branches": [
+        {
+          "id": "aloha-satellite-mansi",
+          "branchName": "Satellite Mansi (Urmi Academy)",
+          "locality": "Satellite",
+          "address": "241, 242, Samaan Complex, Opp. Nalanda Complex, Jodhpur Cross Road, Satellite, Ahmedabad",
+          "mapsQuery": "Samaan Complex, Jodhpur Cross Road, Satellite, Ahmedabad",
+          "contact": {
+            "phone": "+917600318597",
+            "whatsapp": null,
+            "website": "https://alohagujarat.com/center/ahmedabad-satellite-mansi",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Abacus, Mental Arithmetic & English Smart",
+              "category": "skills-learning",
+              "subcategories": ["Abacus", "Mental Arithmetic", "Vedic Math", "English Smart", "Handwriting"],
+              "summary": "Abacus mental arithmetic, spoken English, and handwriting skill programs.",
+              "ageGroups": ["3-5", "6-9", "10-13", "14+"],
+              "ageLabel": "Ages 4–14 (Mental Arithmetic); 6–14 (English Smart)",
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official center page",
+              "sourceUrl": "https://alohagujarat.com/center/ahmedabad-satellite-mansi",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official center page",
+              "sourceUrl": "https://alohagujarat.com/center/ahmedabad-satellite-mansi",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official center page",
+              "sourceUrl": "https://alohagujarat.com/center/ahmedabad-satellite-mansi",
+              "checkedAt": "2026-12-05",
+              "note": "Children's abacus, spoken English, and handwriting courses"
+            },
+            "ageRange": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://alohagujarat.com/",
+              "checkedAt": "2026-12-05",
+              "note": "Program pages list Mental Arithmetic (4–14 yrs) and English Smart (6–14 yrs)"
+            }
+          },
+          "status": "active"
+        },
+        {
+          "id": "aloha-sindhu-bhavan-bodakdev",
+          "branchName": "Sindhu Bhavan Road (Edukreme)",
+          "locality": "Bodakdev",
+          "address": "K158 Complex, Shop No. 303, 3rd Floor, Sindhu Bhavan Road, Bodakdev, Ahmedabad",
+          "mapsQuery": "K158 Complex, Sindhu Bhavan Road, Bodakdev, Ahmedabad",
+          "contact": {
+            "phone": "+919638481876",
+            "whatsapp": null,
+            "website": "https://alohagujarat.com/center/ahmedabad-sindhu-bhavan",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Abacus, Mental Arithmetic & English Smart",
+              "category": "skills-learning",
+              "subcategories": ["Abacus", "Mental Arithmetic", "Vedic Math", "English Smart", "Handwriting"],
+              "summary": "Abacus mental arithmetic, spoken English, and handwriting skill programs.",
+              "ageGroups": ["3-5", "6-9", "10-13", "14+"],
+              "ageLabel": "Ages 4–14 (Mental Arithmetic); 6–14 (English Smart)",
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official center page",
+              "sourceUrl": "https://alohagujarat.com/center/ahmedabad-sindhu-bhavan",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official center page",
+              "sourceUrl": "https://alohagujarat.com/center/ahmedabad-sindhu-bhavan",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official center page",
+              "sourceUrl": "https://alohagujarat.com/center/ahmedabad-sindhu-bhavan",
+              "checkedAt": "2026-12-05",
+              "note": "Children's abacus, spoken English, and handwriting courses"
+            },
+            "ageRange": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://alohagujarat.com/",
+              "checkedAt": "2026-12-05",
+              "note": "Program pages list Mental Arithmetic (4–14 yrs) and English Smart (6–14 yrs)"
+            }
+          },
+          "status": "active"
+        },
+        {
+          "id": "aloha-south-bopal",
+          "branchName": "South Bopal (Shashwat Academy)",
+          "locality": "South Bopal",
+          "address": "101, First Floor, Sun South Wind, Opp. Shaligram Prime, Nr. Mary Gold Circle, South Bopal, Ahmedabad",
+          "mapsQuery": "Sun South Wind, South Bopal, Ahmedabad",
+          "contact": {
+            "phone": "+917600410727",
+            "whatsapp": null,
+            "website": "https://alohagujarat.com/center/ahmedabad-south-bopal",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Abacus, Mental Arithmetic & English Smart",
+              "category": "skills-learning",
+              "subcategories": ["Abacus", "Mental Arithmetic", "Vedic Math", "English Smart", "Handwriting"],
+              "summary": "Abacus mental arithmetic, spoken English, and handwriting skill programs.",
+              "ageGroups": ["3-5", "6-9", "10-13", "14+"],
+              "ageLabel": "Ages 4–14 (Mental Arithmetic); 6–14 (English Smart)",
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official center page",
+              "sourceUrl": "https://alohagujarat.com/center/ahmedabad-south-bopal",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official center page",
+              "sourceUrl": "https://alohagujarat.com/center/ahmedabad-south-bopal",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official center page",
+              "sourceUrl": "https://alohagujarat.com/center/ahmedabad-south-bopal",
+              "checkedAt": "2026-12-05",
+              "note": "Children's abacus, spoken English, and handwriting courses"
+            },
+            "ageRange": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://alohagujarat.com/",
+              "checkedAt": "2026-12-05",
+              "note": "Program pages list Mental Arithmetic (4–14 yrs) and English Smart (6–14 yrs)"
+            }
+          },
+          "status": "active"
+        },
+        {
+          "id": "aloha-gota",
+          "branchName": "Gota (Excelligent Education Institute)",
+          "locality": "Gota",
+          "address": "FF-20, Shukan Platinum, Nr. Vandematram Cross Road, Gota, Ahmedabad",
+          "mapsQuery": "Shukan Platinum, Vandematram Cross Road, Gota, Ahmedabad",
+          "contact": {
+            "phone": "+919714212523",
+            "whatsapp": null,
+            "website": "https://alohagujarat.com/center/ahmedabad-gota",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Abacus, Mental Arithmetic & English Smart",
+              "category": "skills-learning",
+              "subcategories": ["Abacus", "Mental Arithmetic", "Vedic Math", "English Smart", "Handwriting"],
+              "summary": "Abacus mental arithmetic, spoken English, and handwriting skill programs.",
+              "ageGroups": ["3-5", "6-9", "10-13", "14+"],
+              "ageLabel": "Ages 4–14 (Mental Arithmetic); 6–14 (English Smart)",
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official center page",
+              "sourceUrl": "https://alohagujarat.com/center/ahmedabad-gota",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official center page",
+              "sourceUrl": "https://alohagujarat.com/center/ahmedabad-gota",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official center page",
+              "sourceUrl": "https://alohagujarat.com/center/ahmedabad-gota",
+              "checkedAt": "2026-12-05",
+              "note": "Children's abacus, spoken English, and handwriting courses"
+            },
+            "ageRange": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://alohagujarat.com/",
+              "checkedAt": "2026-12-05",
+              "note": "Program pages list Mental Arithmetic (4–14 yrs) and English Smart (6–14 yrs)"
+            }
+          },
+          "status": "active"
+        },
+        {
+          "id": "aloha-anand-nagar-prahlad-nagar",
+          "branchName": "Anand Nagar / Prahlad Nagar (Aadhya Academy)",
+          "locality": "Prahlad Nagar",
+          "address": "Shop No. 22, Vraj Vihar-5, Opp. Gloria Restaurant, Nr. Ratnajali Square, Anand Nagar Char Rasta, Ahmedabad 380015",
+          "mapsQuery": "Vraj Vihar 5, Ratnajali Square, Anand Nagar, Ahmedabad",
+          "contact": {
+            "phone": "+918980002227",
+            "whatsapp": null,
+            "website": "https://alohagujarat.com/center/ahmedabad-anand-nagar",
+            "mapsUrl": null
+          },
+          "classes": [
+            {
+              "title": "Abacus, Mental Arithmetic & English Smart",
+              "category": "skills-learning",
+              "subcategories": ["Abacus", "Mental Arithmetic", "Vedic Math", "English Smart", "Handwriting"],
+              "summary": "Abacus mental arithmetic, spoken English, and handwriting skill programs.",
+              "ageGroups": ["3-5", "6-9", "10-13", "14+"],
+              "ageLabel": "Ages 4–14 (Mental Arithmetic); 6–14 (English Smart)",
+              "scheduleNote": null
+            }
+          ],
+          "claims": {
+            "existenceAndAddress": {
+              "status": "verified",
+              "source": "Official center page",
+              "sourceUrl": "https://alohagujarat.com/center/ahmedabad-anand-nagar",
+              "checkedAt": "2026-12-05"
+            },
+            "contact": {
+              "status": "verified",
+              "source": "Official center page",
+              "sourceUrl": "https://alohagujarat.com/center/ahmedabad-anand-nagar",
+              "checkedAt": "2026-12-05"
+            },
+            "childrenClasses": {
+              "status": "verified",
+              "source": "Official center page",
+              "sourceUrl": "https://alohagujarat.com/center/ahmedabad-anand-nagar",
+              "checkedAt": "2026-12-05",
+              "note": "Children's abacus, spoken English, and handwriting courses"
+            },
+            "ageRange": {
+              "status": "verified",
+              "source": "Official website",
+              "sourceUrl": "https://alohagujarat.com/",
+              "checkedAt": "2026-12-05",
+              "note": "Program pages list Mental Arithmetic (4–14 yrs) and English Smart (6–14 yrs)"
+            }
+          },
+          "status": "active"
+        }
+      ]
+    }
+  ]
+}
