@@ -33,7 +33,20 @@
     karate: ["karate", "martial arts", "goju ryu"],
     martial: ["martial", "karate", "goju ryu"],
     abacus: ["abacus", "mental arithmetic"],
-    vedic: ["vedic", "speed maths"]
+    vedic: ["vedic", "speed maths"],
+    swim: ["swim", "swimming"],
+    swimming: ["swimming", "swim"],
+    skate: ["skate", "skating", "roller skating"],
+    skating: ["skating", "skate", "roller skating"],
+    draw: ["draw", "drawing"],
+    drawing: ["drawing", "draw"],
+    paint: ["paint", "painting"],
+    painting: ["painting", "paint"],
+    robot: ["robot", "robotics"],
+    robotics: ["robotics", "robot"],
+    dance: ["dance", "dancing"],
+    dances: ["dance", "dancing"],
+    dancing: ["dancing", "dance"]
   };
 
   const EMPTY_CATEGORY_HINTS = {
@@ -72,6 +85,7 @@
   const state = {
     meta: null,
     categoryLabelById: {},
+    activityKeywords: new Set(),
     organizations: [],
     query: "",
     category: "all",
@@ -128,14 +142,39 @@
     return Array.from(new Set(tokens));
   }
 
+  function variantMatchesWord(normalizedText, variantNorm) {
+    if (!variantNorm) return false;
+    const base =
+      variantNorm.length > 3 && variantNorm.endsWith("s") && !variantNorm.endsWith("ss")
+        ? variantNorm.slice(0, -1)
+        : variantNorm;
+    return new RegExp(`(?:^| )${escapeRegex(base)}(?:s|es|ing)?(?:$| )`).test(normalizedText);
+  }
+
   function tokenMatches(normalizedText, token) {
     if (!normalizedText) return false;
     const variants = SYNONYMS[token] || [token];
-    return variants.some((v) => {
-      const vNorm = normalizeText(v);
-      if (!vNorm) return false;
-      return new RegExp(`(?:^| )${escapeRegex(vNorm)}`).test(normalizedText);
-    });
+    return variants.some((v) => variantMatchesWord(normalizedText, normalizeText(v)));
+  }
+
+  function addActivityWords(set, text) {
+    normalizeText(text)
+      .split(" ")
+      .filter((w) => w && !STOP_WORDS.has(w))
+      .forEach((w) => {
+        set.add(w);
+        if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) {
+          set.add(w.slice(0, -1));
+        }
+      });
+  }
+
+  function isActivityKeyword(token) {
+    if (state.activityKeywords.has(token)) return true;
+    if (token.length > 3 && token.endsWith("s") && !token.endsWith("ss")) {
+      return state.activityKeywords.has(token.slice(0, -1));
+    }
+    return false;
   }
 
   function normalizeOrganizations(data) {
@@ -143,9 +182,17 @@
       data.meta.categories.map((cat) => [cat.id, cat.label])
     );
 
+    const kw = new Set();
+    Object.keys(EMPTY_CATEGORY_HINTS).forEach((k) => addActivityWords(kw, k));
+    Object.entries(SYNONYMS).forEach(([k, vals]) => {
+      addActivityWords(kw, k);
+      vals.forEach((v) => addActivityWords(kw, v));
+    });
+    (data.meta.categories || []).forEach((cat) => addActivityWords(kw, cat.label));
+
     const seenBranchIds = new Set();
 
-    return (data.organizations || [])
+    const normalizedOrgs = (data.organizations || [])
       .map((org) => {
         const branches = [];
         (org.branches || []).forEach((branch) => {
@@ -156,10 +203,13 @@
           }
           seenBranchIds.add(branch.id);
 
-          const classes = (branch.classes || []).map((cls) => ({
-            ...cls,
-            categoryLabel: state.categoryLabelById[cls.category] || cls.category
-          }));
+          const classes = (branch.classes || []).map((cls) => {
+            (cls.subcategories || []).forEach((sub) => addActivityWords(kw, sub));
+            return {
+              ...cls,
+              categoryLabel: state.categoryLabelById[cls.category] || cls.category
+            };
+          });
 
           branches.push({
             ...branch,
@@ -181,6 +231,9 @@
         };
       })
       .filter((org) => org.branches.length > 0);
+
+    state.activityKeywords = kw;
+    return normalizedOrgs;
   }
 
   function isClassAgeVerified(cls, branch) {
@@ -219,10 +272,11 @@
 
     if (tokens.length > 0) {
       const orgText = normalizeText(org.name);
-      const branchLocText = normalizeText(
-        [branch.branchName, branch.locality, branch.address].join(" ")
+      const branchNameLocText = normalizeText(
+        [branch.branchName, branch.locality].join(" ")
       );
-      const orgAndBranchText = `${orgText} ${branchLocText}`.trim();
+      const branchAddressText = normalizeText(branch.address);
+      const orgAndBranchLabelText = `${orgText} ${branchNameLocText}`.trim();
 
       const classTexts = classes.map((cls) =>
         normalizeText(
@@ -235,20 +289,20 @@
         )
       );
 
-      const allTokensRepresented = tokens.every(
-        (t) =>
-          tokenMatches(orgAndBranchText, t) ||
-          classTexts.some((ct) => tokenMatches(ct, t))
-      );
+      const allTokensRepresented = tokens.every((t) => {
+        if (tokenMatches(orgAndBranchLabelText, t)) return true;
+        if (!isActivityKeyword(t) && tokenMatches(branchAddressText, t)) return true;
+        return classTexts.some((ct) => tokenMatches(ct, t));
+      });
 
       if (!allTokensRepresented) {
         return null;
       }
 
       const activityTokens = tokens.filter((t) => {
-        const inBranchLoc = tokenMatches(branchLocText, t);
+        const inBranchLabel = tokenMatches(branchNameLocText, t);
         const inAnyClass = classTexts.some((ct) => tokenMatches(ct, t));
-        return !inBranchLoc && inAnyClass;
+        return !inBranchLabel && inAnyClass;
       });
 
       if (activityTokens.length > 0) {
@@ -288,7 +342,7 @@
 
   function formatKidsSummary(kidsConfirmedLocs, totalLocs) {
     if (kidsConfirmedLocs === 0) {
-      return "Children's class availability unconfirmed";
+      return "Confirm children's batches directly";
     }
     if (kidsConfirmedLocs === totalLocs) {
       return totalLocs === 1
@@ -536,19 +590,28 @@
     return count === 1 ? "1 location" : `${count} locations`;
   }
 
+  function stripTrailingPeriod(value) {
+    return String(value || "").trim().replace(/\.+$/, "");
+  }
+
+  function formatBranchClassHeading(cls) {
+    const subs = (cls.subcategories || []).filter(Boolean);
+    if (subs.length === 0) return cls.title;
+    const titleNorm = normalizeText(cls.title);
+    const remainingSubs = subs.filter((sub) => {
+      const subNorm = normalizeText(sub);
+      return subNorm && !titleNorm.includes(subNorm);
+    });
+    if (remainingSubs.length === 0) return cls.title;
+    return `${cls.title} — ${remainingSubs.join(", ")}`;
+  }
+
   function buildAcademyCard(entry) {
     const { org, primaryBranches, extraNearbyBranches, localityMode } = entry;
     const article = document.createElement("article");
     article.className = "card";
 
     const media = getImageMedia(org, entry.primaryCategoryId);
-
-    const mediaBtn = document.createElement("button");
-    mediaBtn.type = "button";
-    mediaBtn.className = "card-media-btn";
-    mediaBtn.setAttribute("aria-label", `View details for ${org.name}`);
-    mediaBtn.appendChild(createMediaImage(media));
-    mediaBtn.addEventListener("click", () => openDialog(entry));
 
     const body = document.createElement("div");
     body.className = "card-body";
@@ -573,6 +636,35 @@
     titleBtn.textContent = org.name;
     titleBtn.addEventListener("click", () => openDialog(entry));
     title.appendChild(titleBtn);
+
+    if (media.isPlaceholder) {
+      article.classList.add("card-compact");
+      const headerStrip = document.createElement("div");
+      headerStrip.className = "card-header-strip";
+
+      const iconBtn = document.createElement("button");
+      iconBtn.type = "button";
+      iconBtn.className = "card-icon-btn";
+      iconBtn.setAttribute("aria-label", `View details for ${org.name}`);
+      iconBtn.appendChild(createMediaImage(media));
+      iconBtn.addEventListener("click", () => openDialog(entry));
+
+      const headingCol = document.createElement("div");
+      headingCol.className = "card-heading-col";
+      headingCol.append(top, title);
+
+      headerStrip.append(iconBtn, headingCol);
+      body.appendChild(headerStrip);
+    } else {
+      const mediaBtn = document.createElement("button");
+      mediaBtn.type = "button";
+      mediaBtn.className = "card-media-btn";
+      mediaBtn.setAttribute("aria-label", `View details for ${org.name}`);
+      mediaBtn.appendChild(createMediaImage(media));
+      mediaBtn.addEventListener("click", () => openDialog(entry));
+      article.appendChild(mediaBtn);
+      body.append(top, title);
+    }
 
     const classesRow = document.createElement("div");
     classesRow.className = "card-classes-row";
@@ -604,9 +696,19 @@
       localitiesLine.textContent = entry.localities.join(" · ");
     }
 
+    let addressLine = null;
+    if (primaryBranches.length === 1 && primaryBranches[0].address) {
+      addressLine = document.createElement("p");
+      addressLine.className = "card-address";
+      addressLine.textContent = primaryBranches[0].address;
+    }
+
     const trustLine = document.createElement("p");
     trustLine.className = "card-trust-line";
-    trustLine.textContent = `${entry.kidsSummary} · ${entry.ageSummary}`;
+    trustLine.textContent =
+      entry.kidsConfirmedLocs === 0 && entry.ageSummary === "Age range: confirm directly"
+        ? "Confirm children's batches and age groups directly"
+        : `${entry.kidsSummary} · ${entry.ageSummary}`;
 
     const footer = document.createElement("div");
     footer.className = "card-footer";
@@ -617,8 +719,24 @@
     detailsBtn.addEventListener("click", () => openDialog(entry));
     footer.appendChild(detailsBtn);
 
-    body.append(top, title, classesRow, localitiesLine, trustLine, footer);
-    article.append(mediaBtn, body);
+    if (primaryBranches.length === 1) {
+      const b0 = primaryBranches[0];
+      if (b0.contact?.phone) {
+        const callBtn = document.createElement("a");
+        callBtn.className = "btn btn-secondary card-quick-btn";
+        callBtn.href = `tel:${b0.contact.phone}`;
+        callBtn.textContent = "Call";
+        footer.appendChild(callBtn);
+      } else if (b0.contact?.mapsUrl || b0.mapsQuery || b0.address) {
+        const mapBtn = createExternalButton("Map ↗", getMapsHref(org, b0), "btn-secondary card-quick-btn");
+        footer.appendChild(mapBtn);
+      }
+    }
+
+    body.append(classesRow, localitiesLine);
+    if (addressLine) body.appendChild(addressLine);
+    body.append(trustLine, footer);
+    article.appendChild(body);
     return article;
   }
 
@@ -677,23 +795,26 @@
 
       const title = document.createElement("div");
       title.className = "branch-class-title";
-      title.textContent = `${cls.title} — ${(cls.subcategories || []).join(", ")}`;
+      title.textContent = formatBranchClassHeading(cls);
 
       const meta = document.createElement("div");
       meta.className = "branch-class-meta";
       const ageOk = isClassAgeVerified(cls, branch);
       const kidsOk = isClassChildrenVerified(cls, branch);
-      const parts = [cls.summary];
-      parts.push(
-        ageOk && cls.ageLabel
-          ? `Ages: ${cls.ageLabel} (confirmed)`
-          : "Age range unlisted — confirm directly"
-      );
-      if (!kidsOk) {
-        parts.push("Kids batch unconfirmed");
+      const cleanSummary = stripTrailingPeriod(cls.summary);
+      const parts = cleanSummary ? [cleanSummary] : [];
+      if (ageOk && cls.ageLabel) {
+        parts.push(`Ages: ${cls.ageLabel} (confirmed)`);
+        if (!kidsOk) {
+          parts.push("Check batch availability with the academy");
+        }
+      } else if (kidsOk) {
+        parts.push("Age range unlisted — confirm directly");
+      } else {
+        parts.push("Confirm children's batches and age groups directly");
       }
       if (cls.scheduleNote) {
-        parts.push(`Schedule: ${cls.scheduleNote}`);
+        parts.push(`Schedule: ${stripTrailingPeriod(cls.scheduleNote)}`);
       }
       meta.textContent = parts.filter(Boolean).join(" · ");
 
@@ -715,7 +836,7 @@
           ? "Kids classes confirmed"
           : anyKidsConfirmed
             ? "Some programmes kids-confirmed"
-            : "Kids batches unverified — confirm directly",
+            : "Check batch availability with the academy",
         anyKidsConfirmed ? "chip-kids-confirmed" : "chip-unverified"
       )
     );
@@ -727,14 +848,21 @@
       createChip(
         anyAgeConfirmed
           ? "Age range listed for confirmed programmes"
-          : "Age range not listed — confirm directly",
+          : "Age groups not listed — confirm directly",
         anyAgeConfirmed ? "chip-age-confirmed" : "chip-unverified"
       )
     );
 
+    const contact = branch.contact || {};
+    let missingPhoneNote = null;
+    if (!contact.phone) {
+      missingPhoneNote = document.createElement("p");
+      missingPhoneNote.className = "branch-contact-note";
+      missingPhoneNote.textContent = "Phone not listed publicly";
+    }
+
     const actions = document.createElement("div");
     actions.className = "branch-actions";
-    const contact = branch.contact || {};
 
     if (contact.phone) {
       const callLink = document.createElement("a");
@@ -754,15 +882,21 @@
       );
     }
 
-    actions.appendChild(
-      createExternalButton("Map ↗", getMapsHref(org, branch), "btn-secondary")
-    );
+    if (contact.mapsUrl || branch.mapsQuery || branch.address) {
+      actions.appendChild(
+        createExternalButton("Map ↗", getMapsHref(org, branch), "btn-secondary")
+      );
+    }
 
     const provenance = document.createElement("div");
     provenance.className = "branch-provenance";
     const claims = branch.claims || {};
     const addrClaim = claims.existenceAndAddress || {};
-    provenance.textContent = `Address & contact: ${addrClaim.status === "verified" ? "Verified" : "Unverified"} (${addrClaim.source || "Public info"}, checked ${addrClaim.checkedAt || "2026-12-05"}) `;
+    const sourceLabel = addrClaim.source || "Public info";
+    provenance.textContent =
+      addrClaim.status === "verified"
+        ? `Source: Verified (${sourceLabel}, checked ${addrClaim.checkedAt || "2026-12-06"}) `
+        : `Source: Public listing (${sourceLabel}, checked ${addrClaim.checkedAt || "2026-12-06"}) `;
     if (addrClaim.sourceUrl) {
       const srcLink = document.createElement("a");
       srcLink.href = addrClaim.sourceUrl;
@@ -773,7 +907,9 @@
       provenance.appendChild(srcLink);
     }
 
-    card.append(header, address, classesWrap, facts, actions, provenance);
+    card.append(header, address, classesWrap, facts);
+    if (missingPhoneNote) card.appendChild(missingPhoneNote);
+    card.append(actions, provenance);
     return card;
   }
 
@@ -831,6 +967,10 @@
     els.dialogImage.replaceWith(modalImg);
     modalImg.id = "dialog-image";
     els.dialogImage = modalImg;
+    const dialogMediaWrap = modalImg.closest(".dialog-media");
+    if (dialogMediaWrap) {
+      dialogMediaWrap.classList.toggle("is-placeholder", media.isPlaceholder);
+    }
 
     els.dialogImageNote.textContent = media.isPlaceholder
       ? "Category illustration (academy photo permissions pending)"
