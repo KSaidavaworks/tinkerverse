@@ -424,19 +424,9 @@ a {
   color: #8f371b;
 }
 
-.chip-kids-confirmed {
+.chip-locality {
   background: var(--teal-soft);
   color: var(--teal);
-}
-
-.chip-age-confirmed {
-  background: var(--sage-soft);
-  color: var(--sage-text);
-}
-
-.chip-unverified {
-  background: var(--amber-soft);
-  color: var(--amber-text);
 }
 
 .location-count {
@@ -485,14 +475,14 @@ a {
 .card-localities {
   margin: 0;
   font-size: 0.87rem;
-  font-weight: 600;
-  color: var(--text-muted);
+  font-weight: 620;
+  color: var(--text);
 }
 
 .card-address {
   margin: -4px 0 0;
-  font-size: 0.8rem;
-  line-height: 1.38;
+  font-size: 0.83rem;
+  line-height: 1.42;
   color: var(--text-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -500,10 +490,11 @@ a {
   overflow: hidden;
 }
 
-.card-trust-line {
+.card-age-line {
   margin: 0;
-  font-size: 0.81rem;
-  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--teal);
 }
 
 .card-footer {
@@ -762,7 +753,7 @@ a {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 8px 10px;
+  padding: 10px 12px;
   font-size: 0.86rem;
 }
 
@@ -771,15 +762,17 @@ a {
   color: var(--text);
 }
 
-.branch-class-meta {
+.branch-class-summary {
+  margin: 4px 0 0;
   color: var(--text-muted);
-  margin-top: 2px;
+  line-height: 1.45;
 }
 
-.branch-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.branch-class-meta {
+  color: var(--teal);
+  font-size: 0.81rem;
+  font-weight: 600;
+  margin-top: 5px;
 }
 
 .branch-contact-note {

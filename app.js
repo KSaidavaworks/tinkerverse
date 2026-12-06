@@ -340,27 +340,23 @@
     return [...matched, ...rest];
   }
 
-  function formatKidsSummary(kidsConfirmedLocs, totalLocs) {
-    if (kidsConfirmedLocs === 0) {
-      return "Confirm children's batches directly";
-    }
-    if (kidsConfirmedLocs === totalLocs) {
-      return totalLocs === 1
-        ? "Kids classes confirmed"
-        : `Kids classes confirmed at all ${totalLocs} locations`;
-    }
-    return `Kids classes confirmed at ${kidsConfirmedLocs} of ${totalLocs} locations`;
+  function formatAgeLabel(rawLabel) {
+    return String(rawLabel || "")
+      .trim()
+      .replace(/^ages?\s*:\s*/i, "")
+      .replace(/^ages?\s+(?=ages?\b)/i, "");
   }
 
   function formatAgeSummary(branches) {
-    const verifiedLabels = [];
+    const entries = [];
     let hasUnverified = false;
 
     branches.forEach((branch) => {
       (branch.filteredClasses || branch.classes).forEach((cls) => {
         if (isClassAgeVerified(cls, branch) && cls.ageLabel) {
-          if (!verifiedLabels.includes(cls.ageLabel)) {
-            verifiedLabels.push(cls.ageLabel);
+          const cleanAge = formatAgeLabel(cls.ageLabel);
+          if (!entries.some((e) => e.label === cleanAge && e.title === cls.title)) {
+            entries.push({ title: cls.title, label: cleanAge });
           }
         } else {
           hasUnverified = true;
@@ -368,11 +364,20 @@
       });
     });
 
-    if (verifiedLabels.length === 0) {
-      return "Age range: confirm directly";
+    if (entries.length === 0) {
+      return null;
     }
-    const labelText = verifiedLabels.join(" / ");
-    return hasUnverified ? `${labelText}; others confirm directly` : labelText;
+
+    const uniqueLabels = Array.from(new Set(entries.map((e) => e.label)));
+    if (!hasUnverified) {
+      return uniqueLabels.join(" · ");
+    }
+
+    const uniqueTitles = Array.from(new Set(entries.map((e) => e.title)));
+    if (uniqueTitles.length === 1 && uniqueLabels.length === 1) {
+      return `${uniqueLabels[0]} (${uniqueTitles[0]})`;
+    }
+    return `${uniqueLabels.join(" · ")} (select classes)`;
   }
 
   function summarizeAcademyEntry(
@@ -429,7 +434,6 @@
       subcategories,
       localities,
       kidsConfirmedLocs,
-      kidsSummary: formatKidsSummary(kidsConfirmedLocs, primaryBranches.length),
       ageSummary: formatAgeSummary(primaryBranches),
       ageRank
     };
@@ -594,13 +598,26 @@
     return String(value || "").trim().replace(/\.+$/, "");
   }
 
+  function formatSourceLabel(rawSource) {
+    const map = {
+      Official: "Official source",
+      "Official + Secondary": "Official & public listings",
+      Secondary: "Public listing"
+    };
+    return map[rawSource] || rawSource || "Public listing";
+  }
+
   function formatBranchClassHeading(cls) {
     const subs = (cls.subcategories || []).filter(Boolean);
     if (subs.length === 0) return cls.title;
+    const stem = (w) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
     const titleNorm = normalizeText(cls.title);
+    const titleWords = new Set(titleNorm.split(" ").filter(Boolean).map(stem));
     const remainingSubs = subs.filter((sub) => {
       const subNorm = normalizeText(sub);
-      return subNorm && !titleNorm.includes(subNorm);
+      if (!subNorm || titleNorm.includes(subNorm)) return false;
+      const subWords = subNorm.split(" ").filter((w) => w && !STOP_WORDS.has(w)).map(stem);
+      return !subWords.every((w) => titleWords.has(w));
     });
     if (remainingSubs.length === 0) return cls.title;
     return `${cls.title} — ${remainingSubs.join(", ")}`;
@@ -689,7 +706,7 @@
         extraNearbyBranches.length > 0
           ? ` (+${extraNearbyBranches.length} nearby)`
           : "";
-      localitiesLine.textContent = `Locality: ${state.locality}${extraNote}`;
+      localitiesLine.textContent = `${state.locality}${extraNote}`;
     } else if (localityMode === "nearby") {
       localitiesLine.textContent = `Nearby: ${entry.localities.join(", ")}`;
     } else {
@@ -698,17 +715,24 @@
 
     let addressLine = null;
     if (primaryBranches.length === 1 && primaryBranches[0].address) {
-      addressLine = document.createElement("p");
-      addressLine.className = "card-address";
-      addressLine.textContent = primaryBranches[0].address;
+      const b0 = primaryBranches[0];
+      const addrNorm = normalizeText(b0.address);
+      const locNorm = normalizeText(b0.locality);
+      const isMinimalRepeat =
+        addrNorm === locNorm || addrNorm === `${locNorm} ahmedabad`;
+      if (!isMinimalRepeat) {
+        addressLine = document.createElement("p");
+        addressLine.className = "card-address";
+        addressLine.textContent = b0.address;
+      }
     }
 
-    const trustLine = document.createElement("p");
-    trustLine.className = "card-trust-line";
-    trustLine.textContent =
-      entry.kidsConfirmedLocs === 0 && entry.ageSummary === "Age range: confirm directly"
-        ? "Confirm children's batches and age groups directly"
-        : `${entry.kidsSummary} · ${entry.ageSummary}`;
+    let ageLine = null;
+    if (entry.ageSummary) {
+      ageLine = document.createElement("p");
+      ageLine.className = "card-age-line";
+      ageLine.textContent = entry.ageSummary;
+    }
 
     const footer = document.createElement("div");
     footer.className = "card-footer";
@@ -735,7 +759,8 @@
 
     body.append(classesRow, localitiesLine);
     if (addressLine) body.appendChild(addressLine);
-    body.append(trustLine, footer);
+    if (ageLine) body.appendChild(ageLine);
+    body.appendChild(footer);
     article.appendChild(body);
     return article;
   }
@@ -781,7 +806,7 @@
     name.className = "branch-name";
     name.textContent = branch.branchName;
 
-    header.append(name, createChip(branch.locality, "chip-kids-confirmed"));
+    header.append(name, createChip(branch.locality, "chip-locality"));
 
     const address = document.createElement("p");
     address.className = "branch-address";
@@ -796,62 +821,36 @@
       const title = document.createElement("div");
       title.className = "branch-class-title";
       title.textContent = formatBranchClassHeading(cls);
+      item.appendChild(title);
 
-      const meta = document.createElement("div");
-      meta.className = "branch-class-meta";
-      const ageOk = isClassAgeVerified(cls, branch);
-      const kidsOk = isClassChildrenVerified(cls, branch);
       const cleanSummary = stripTrailingPeriod(cls.summary);
-      const parts = cleanSummary ? [cleanSummary] : [];
+      if (cleanSummary) {
+        const summaryEl = document.createElement("p");
+        summaryEl.className = "branch-class-summary";
+        summaryEl.textContent = `${cleanSummary}.`;
+        item.appendChild(summaryEl);
+      }
+
+      const ageOk = isClassAgeVerified(cls, branch);
+      const metaParts = [];
       if (ageOk && cls.ageLabel) {
-        parts.push(`Ages: ${cls.ageLabel} (confirmed)`);
-        if (!kidsOk) {
-          parts.push("Check batch availability with the academy");
-        }
-      } else if (kidsOk) {
-        parts.push("Age range unlisted — confirm directly");
-      } else {
-        parts.push("Confirm children's batches and age groups directly");
+        metaParts.push(formatAgeLabel(cls.ageLabel));
+      } else if (state.age !== "all") {
+        metaParts.push("Age range unlisted — confirm directly");
       }
       if (cls.scheduleNote) {
-        parts.push(`Schedule: ${stripTrailingPeriod(cls.scheduleNote)}`);
+        metaParts.push(`Schedule: ${stripTrailingPeriod(cls.scheduleNote)}`);
       }
-      meta.textContent = parts.filter(Boolean).join(" · ");
 
-      item.append(title, meta);
+      if (metaParts.length > 0) {
+        const meta = document.createElement("div");
+        meta.className = "branch-class-meta";
+        meta.textContent = metaParts.join(" · ");
+        item.appendChild(meta);
+      }
+
       classesWrap.appendChild(item);
     });
-
-    const facts = document.createElement("div");
-    facts.className = "branch-facts";
-    const anyKidsConfirmed = classesToShow.some((cls) =>
-      isClassChildrenVerified(cls, branch)
-    );
-    const allKidsConfirmed = classesToShow.every((cls) =>
-      isClassChildrenVerified(cls, branch)
-    );
-    facts.appendChild(
-      createChip(
-        allKidsConfirmed
-          ? "Kids classes confirmed"
-          : anyKidsConfirmed
-            ? "Some programmes kids-confirmed"
-            : "Check batch availability with the academy",
-        anyKidsConfirmed ? "chip-kids-confirmed" : "chip-unverified"
-      )
-    );
-
-    const anyAgeConfirmed = classesToShow.some((cls) =>
-      isClassAgeVerified(cls, branch)
-    );
-    facts.appendChild(
-      createChip(
-        anyAgeConfirmed
-          ? "Age range listed for confirmed programmes"
-          : "Age groups not listed — confirm directly",
-        anyAgeConfirmed ? "chip-age-confirmed" : "chip-unverified"
-      )
-    );
 
     const contact = branch.contact || {};
     let missingPhoneNote = null;
@@ -892,11 +891,9 @@
     provenance.className = "branch-provenance";
     const claims = branch.claims || {};
     const addrClaim = claims.existenceAndAddress || {};
-    const sourceLabel = addrClaim.source || "Public info";
-    provenance.textContent =
-      addrClaim.status === "verified"
-        ? `Source: Verified (${sourceLabel}, checked ${addrClaim.checkedAt || "2026-12-06"}) `
-        : `Source: Public listing (${sourceLabel}, checked ${addrClaim.checkedAt || "2026-12-06"}) `;
+    const sourceLabel = formatSourceLabel(addrClaim.source);
+    const checkedDate = addrClaim.checkedAt || "2026-12-06";
+    provenance.textContent = `Source: ${sourceLabel} · Checked ${checkedDate} `;
     if (addrClaim.sourceUrl) {
       const srcLink = document.createElement("a");
       srcLink.href = addrClaim.sourceUrl;
@@ -907,7 +904,7 @@
       provenance.appendChild(srcLink);
     }
 
-    card.append(header, address, classesWrap, facts);
+    card.append(header, address, classesWrap);
     if (missingPhoneNote) card.appendChild(missingPhoneNote);
     card.append(actions, provenance);
     return card;
@@ -972,9 +969,13 @@
       dialogMediaWrap.classList.toggle("is-placeholder", media.isPlaceholder);
     }
 
-    els.dialogImageNote.textContent = media.isPlaceholder
-      ? "Category illustration (academy photo permissions pending)"
-      : `Official image · ${media.rightsStatus}`;
+    if (media.isPlaceholder) {
+      els.dialogImageNote.textContent = "";
+      els.dialogImageNote.classList.add("is-hidden");
+    } else {
+      els.dialogImageNote.textContent = "Official academy photo";
+      els.dialogImageNote.classList.remove("is-hidden");
+    }
 
     els.dialogCategory.textContent = entry.displayCategory;
     els.dialogTitle.textContent = org.name;
@@ -1144,6 +1145,12 @@
     els.resultsContainer.replaceChildren(box);
   }
 
+  function getSelectedAgeLabel() {
+    if (state.age === "all" || !state.meta?.ageGroups) return "";
+    const match = state.meta.ageGroups.find((a) => a.id === state.age);
+    return match ? match.label : state.age;
+  }
+
   function appendAgeClassifiedSections(sections, prefix, entries, confirmedSubtitle, unlistedSubtitle) {
     if (entries.length === 0) return;
     if (state.age === "all") {
@@ -1153,12 +1160,13 @@
 
     const confirmed = entries.filter((e) => e.ageRank === 0);
     const unlisted = entries.filter((e) => e.ageRank === 1);
+    const ageText = getSelectedAgeLabel();
 
     if (confirmed.length > 0) {
       sections.push(
         renderSection(
-          `${prefix} — Confirmed for selected age`,
-          confirmedSubtitle || "Age eligibility explicitly stated on the official public source",
+          `${prefix} — Listed for ${ageText}`,
+          confirmedSubtitle || `Stated age range covers ${ageText}`,
           confirmed
         )
       );
@@ -1167,7 +1175,7 @@
       sections.push(
         renderSection(
           `${prefix} — Age range unlisted — confirm directly`,
-          unlistedSubtitle || "Matching listings whose public source does not list child age cutoffs",
+          unlistedSubtitle || "Age limits are not published — check directly with the academy",
           unlisted
         )
       );
@@ -1190,29 +1198,30 @@
       if (total === 0) {
         els.resultsSummary.textContent = `No matching academies in ${state.locality} or nearby areas`;
       } else if (state.age !== "all") {
-        const confirmedCount = activeAcademyEntries.filter((e) => e.ageRank === 0).length;
+        const listedCount = activeAcademyEntries.filter((e) => e.ageRank === 0).length;
         const unlistedCount = activeAcademyEntries.filter((e) => e.ageRank === 1).length;
-        els.resultsSummary.textContent = `${exactEntries.length} in ${state.locality} · ${nearbyEntries.length} nearby (${confirmedCount} age-confirmed · ${unlistedCount} age unlisted)`;
+        els.resultsSummary.textContent = `${exactEntries.length} in ${state.locality} · ${nearbyEntries.length} nearby (${listedCount} with listed age range · ${unlistedCount} age range unlisted)`;
       } else {
         els.resultsSummary.textContent = `${exactEntries.length} ${exactEntries.length === 1 ? "academy" : "academies"} in ${state.locality} · ${nearbyEntries.length} in nearby areas`;
       }
 
+      const ageText = getSelectedAgeLabel();
       const sections = [];
       appendAgeClassifiedSections(
         sections,
         `In ${state.locality}`,
         exactEntries,
-        state.age !== "all" ? "Age eligibility explicitly stated for matching programmes" : null,
-        "Matching local listings whose public source does not list exact age cutoffs"
+        state.age !== "all" ? `Stated age range covers ${ageText}` : null,
+        "Age limits are not published — check directly with the academy"
       );
       appendAgeClassifiedSections(
         sections,
         `Nearby areas (${nearbyLocalities.join(", ")})`,
         nearbyEntries,
         state.age !== "all"
-          ? "Nearby academies with confirmed age eligibility for matching programmes"
+          ? `Nearby academies whose stated age range covers ${ageText}`
           : "Academies with branches in nearby neighbourhoods",
-        "Nearby academies whose public source does not list exact age cutoffs"
+        "Nearby academies whose age limits are not published — check directly"
       );
 
       if (sections.length === 0) {
@@ -1252,16 +1261,17 @@
     if (state.age !== "all") {
       const confirmedAge = allEntries.filter((e) => e.ageRank === 0);
       const unlistedAge = allEntries.filter((e) => e.ageRank === 1);
+      const ageText = getSelectedAgeLabel();
 
       const academyWord = allEntries.length === 1 ? "academy" : "academies";
-      els.resultsSummary.textContent = `Showing ${allEntries.length} ${academyWord} (${confirmedAge.length} age-confirmed · ${unlistedAge.length} age unlisted)`;
+      els.resultsSummary.textContent = `Showing ${allEntries.length} ${academyWord} (${confirmedAge.length} with listed age range · ${unlistedAge.length} age range unlisted)`;
 
       const sections = [];
       if (confirmedAge.length > 0) {
         sections.push(
           renderSection(
-            "Confirmed for selected age",
-            "Age eligibility explicitly stated on the official public source",
+            `Listed for ${ageText}`,
+            `Stated age range covers ${ageText}`,
             confirmedAge
           )
         );
@@ -1270,7 +1280,7 @@
         sections.push(
           renderSection(
             "Age range unlisted — confirm directly",
-            "Matching academies whose public source does not list child age cutoffs",
+            "Age limits are not published — check directly with the academy",
             unlistedAge
           )
         );
